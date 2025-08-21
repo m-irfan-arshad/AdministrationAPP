@@ -19,6 +19,30 @@ components:
         name: fake name
         role: user
 
+    Tenant:
+      type: object
+      properties:
+        tenantUUID:
+          type: string
+          format: uuid
+        name:
+          type: string
+        tenantKey:
+          type: string
+        active:
+          type: boolean
+        status:
+          type: string
+        updateByUserId:
+          type: string
+      example:
+        tenantUUID: 123e4567-e89b-12d3-a456-426614174000
+        name: fake name
+        tenantKey: fakeTenantKey
+        active: true
+        status: active
+        updateByUserId: Gz6TkBL4Rqx9oB7Sn276
+
     Token:
       type: object
       properties:
