@@ -1,7 +1,8 @@
 const { Strategy: JwtStrategy, ExtractJwt } = require('passport-jwt');
 const config = require('./config');
 const { tokenTypes } = require('./tokens');
-const { User } = require('../models');
+const logger = require('./logger');
+const { getUserById } = require('../services/user.service');
 
 const jwtOptions = {
   secretOrKey: config.jwt.secret,
@@ -13,7 +14,8 @@ const jwtVerify = async (payload, done) => {
     if (payload.type !== tokenTypes.ACCESS) {
       throw new Error('Invalid token type');
     }
-    const user = await User.findById(payload.sub);
+    logger.info(`JWT token verified for user ID: ${payload.sub}`);
+    const user = await getUserById(payload.sub);
     if (!user) {
       return done(null, false);
     }

@@ -1,0 +1,13 @@
+const { Firestore } = require('@google-cloud/firestore');
+
+const firestore = new Firestore({
+  projectId: 'mt-hp-s-dev-b7e1',
+  databaseId: 'administration', // defaults to '(default)'
+});
+const usersCollection = firestore.collection('users');
+const blacklistedTokensCollection = firestore.collection('blacklistedTokens');
+
+module.exports = {
+  usersCollection,
+  blacklistedTokensCollection,
+};

@@ -1,6 +1,6 @@
 const objectId = (value, helpers) => {
-  if (!value.match(/^[0-9a-fA-F]{24}$/)) {
-    return helpers.message('"{{#label}}" must be a valid mongo id');
+  if (!value.match(/^[A-Za-z0-9_-]{20}$/)) {
+    return helpers.message('"{{#label}}" must be a valid document id');
   }
   return value;
 };
