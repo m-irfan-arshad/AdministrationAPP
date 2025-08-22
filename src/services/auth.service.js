@@ -9,6 +9,8 @@ const loginUserWithEmailAndPassword = async (email, password) => {
   const user = await userService.getUserByEmail(email);
   if (!user || !(await userService.isPasswordMatch(user.id, password))) {
     throw new ApiError(httpStatus.UNAUTHORIZED, 'Incorrect email or password');
+  } else if (!user.isActive) {
+    throw new ApiError(httpStatus.UNAUTHORIZED, 'User is inactive');
   }
   return user;
 };

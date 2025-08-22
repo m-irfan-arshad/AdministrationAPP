@@ -7,6 +7,7 @@ const createUser = {
     password: Joi.string().required().custom(password),
     name: Joi.string().required(),
     role: Joi.string().required().valid('user', 'admin'),
+    isActive: Joi.boolean().required(),
   }),
 };
 
@@ -35,6 +36,7 @@ const updateUser = {
       email: Joi.string().email(),
       name: Joi.string(),
       role: Joi.string().valid('user', 'admin'),
+      isActive: Joi.boolean(),
     })
     .min(1),
 };
@@ -59,5 +61,6 @@ module.exports = {
   getUsers,
   getUser,
   updateUser,
-  deleteUser,setPassword
+  deleteUser,
+  setPassword,
 };

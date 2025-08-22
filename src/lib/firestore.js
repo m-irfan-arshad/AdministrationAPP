@@ -7,9 +7,11 @@ const firestore = new Firestore({
 const usersCollection = firestore.collection('users');
 const blacklistedTokensCollection = firestore.collection('blacklistedTokens');
 const tenantsCollection = firestore.collection('tenants');
+const permissionsCollection = firestore.collection('permissions');
 
 module.exports = {
   usersCollection,
   blacklistedTokensCollection,
   tenantsCollection,
+  permissionsCollection,
 };

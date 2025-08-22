@@ -109,6 +109,29 @@ components:
             code: 404
             message: Not found
 
+    Permission:
+      type: object
+      properties:
+        id:
+          type: string
+        resourceType:
+          type: string
+        resourceId:
+          type: string
+        userId:
+          type: string
+        role:
+          type: string
+          enum: [read, write, delete]
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
   securitySchemes:
     bearerAuth:
       type: http
