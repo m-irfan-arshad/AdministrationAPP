@@ -3,21 +3,11 @@ const bcrypt = require('bcryptjs');
 const ApiError = require('../utils/ApiError');
 const { usersCollection } = require('../lib/firestore');
 
-/**
- * Checks if email is already taken
- * @param {string} email
- * @returns {Promise<boolean>}
- */
 async function isEmailTaken(email) {
   const snapshot = await usersCollection.where('email', '==', email).limit(1).get();
   return !snapshot.empty;
 }
 
-/**
- * Creates a new user in Firestore
- * @param {Object} userBody - User data
- * @returns {Promise<Object>}
- */
 const createUser = async (userBody) => {
   if (await isEmailTaken(userBody.email)) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
@@ -38,15 +28,6 @@ const createUser = async (userBody) => {
   return { id: snapshot.id, ...snapshot.data() };
 };
 
-/**
- * Query for users with filter, sorting, and pagination
- * @param {Object} filter - Firestore filter (key-value pairs)
- * @param {Object} options - Query options
- * @param {string} [options.sortBy] - Sort option in the format: field:(desc|asc)
- * @param {number} [options.limit=10] - Maximum number of results per page
- * @param {number} [options.page=1] - Current page (1-based index)
- * @returns {Promise<{ results: Array, page: number, limit: number, totalResults: number }>}
- */
 async function queryUsers(filter = {}, options = {}) {
   let query = usersCollection;
 
@@ -85,24 +66,15 @@ async function queryUsers(filter = {}, options = {}) {
   };
 }
 
-/**
- * Get user by Firestore document ID
- * @param {string} id - Firestore document ID
- * @returns {Promise<Object|null>} - Returns user object or null if not found
- */
 async function getUserById(id) {
   const doc = await usersCollection.doc(id).get();
   if (!doc.exists) {
     return null;
   }
-  return { id: doc.id, ...doc.data() };
+  // exclude password field
+  return { id: doc.id, ...doc.data(), password: undefined };
 }
 
-/**
- * Get user by email
- * @param {string} email - User's email address
- * @returns {Promise<Object|null>} - Returns user object or null if not found
- */
 async function getUserByEmail(email) {
   const snapshot = await usersCollection.where('email', '==', email).limit(1).get();
   if (snapshot.empty) {
@@ -110,14 +82,9 @@ async function getUserByEmail(email) {
   }
 
   const doc = snapshot.docs[0];
-  return { id: doc.id, ...doc.data() };
+  return { id: doc.id, ...doc.data(), password: undefined };
 }
-/**
- * Update user by ID
- * @param {string} userId - Firestore document ID
- * @param {Object} updateBody - Fields to update
- * @returns {Promise<Object>}
- */
+
 async function updateUserById(userId, updateBody) {
   const user = await getUserById(userId);
   if (!user) {
@@ -139,14 +106,9 @@ async function updateUserById(userId, updateBody) {
   return updatedUser;
 }
 
-/**
- * Delete user by ID
- * @param {string} userId - Firestore document ID
- * @returns {Promise<Object>}
- */
 async function deleteUserById(userId) {
-  const user = await getUserById(userId);
-  if (!user) {
+  const doc = await usersCollection.doc(userId).get();
+  if (!doc.exists) {
     throw new ApiError(httpStatus.NOT_FOUND, 'User not found');
   }
 
@@ -154,12 +116,6 @@ async function deleteUserById(userId) {
   return user;
 }
 
-/**
- * Checks if a password matches the hashed password of a Firestore user
- * @param {string} userId - Firestore document ID
- * @param {string} password - Plain text password to check
- * @returns {Promise<boolean>}
- */
 async function isPasswordMatch(userId, password) {
   const doc = await usersCollection.doc(userId).get();
   if (!doc.exists) {
@@ -168,6 +124,18 @@ async function isPasswordMatch(userId, password) {
 
   const user = doc.data();
   return bcrypt.compare(password, user.password);
+}
+
+async function setPassword(userId, newPassword) {
+  const user = await getUserById(userId);
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'User not found');
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 8);
+  await usersCollection.doc(userId).update({ password: hashedPassword });
+
+  return user;
 }
 
 module.exports = {
@@ -180,4 +148,5 @@ module.exports = {
   isPasswordMatch,
   isEmailTaken,
   getUserById,
+  setPassword,
 };

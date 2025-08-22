@@ -4,14 +4,6 @@ const config = require('../config/config');
 const { tokenTypes } = require('../config/tokens');
 const { blacklistedTokensCollection } = require('../lib/firestore');
 
-/**
- * Generate token
- * @param {ObjectId} userId
- * @param {Moment} expires
- * @param {string} type
- * @param {string} [secret]
- * @returns {string}
- */
 const generateToken = (userId, expires, type, secret = config.jwt.secret) => {
   const payload = {
     sub: userId,
@@ -22,12 +14,6 @@ const generateToken = (userId, expires, type, secret = config.jwt.secret) => {
   return jwt.sign(payload, secret);
 };
 
-/**
- * Verify token and return token doc (or throw an error if it is not valid)
- * @param {string} token
- * @param {string} type
- * @returns {Promise<Object>}
- */
 const verifyToken = async (token, type) => {
   const payload = jwt.verify(token, config.jwt.secret);
 
@@ -46,11 +32,6 @@ const verifyToken = async (token, type) => {
   return tokenDoc;
 };
 
-/**
- * Generate auth tokens
- * @param {User} user
- * @returns {Promise<Object>}
- */
 const generateAuthTokens = async (user) => {
   const accessTokenExpires = moment().add(config.jwt.accessExpirationMinutes, 'minutes');
   const accessToken = generateToken(user.id, accessTokenExpires, tokenTypes.ACCESS);

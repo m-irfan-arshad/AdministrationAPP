@@ -33,8 +33,8 @@ const updateUser = {
   body: Joi.object()
     .keys({
       email: Joi.string().email(),
-      password: Joi.string().custom(password),
       name: Joi.string(),
+      role: Joi.string().valid('user', 'admin'),
     })
     .min(1),
 };
@@ -45,10 +45,19 @@ const deleteUser = {
   }),
 };
 
+const setPassword = {
+  params: Joi.object().keys({
+    userId: Joi.string().custom(objectId),
+  }),
+  body: Joi.object().keys({
+    password: Joi.string().required().custom(password),
+  }),
+};
+
 module.exports = {
   createUser,
   getUsers,
   getUser,
   updateUser,
-  deleteUser,
+  deleteUser,setPassword
 };

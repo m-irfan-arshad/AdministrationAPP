@@ -31,7 +31,7 @@ module.exports = router;
  * /tenants:
  *   post:
  *     summary: Create a tenant
- *     description: Only admins can create other tenants.
+ *     description: Only admins can create tenants.
  *     tags: [Tenants]
  *     security:
  *       - bearerAuth: []
@@ -64,8 +64,8 @@ module.exports = router;
  *                 type: string
  *             example:
  *               tenantUUID: 123e4567-e89b-12d3-a456-426614174000
- *               name: fake name
- *               tenantKey: fakeTenantKey
+ *               name: Example Tenant
+ *               tenantKey: tenantKey123
  *               active: true
  *               status: active
  *               updateByUserId: Gz6TkBL4Rqx9oB7Sn276
@@ -76,8 +76,6 @@ module.exports = router;
  *           application/json:
  *             schema:
  *                $ref: '#/components/schemas/Tenant'
- *       "400":
- *         $ref: '#/components/responses/DuplicateEmail'
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
@@ -104,7 +102,7 @@ module.exports = router;
  *         name: sortBy
  *         schema:
  *           type: string
- *         description: sort by query in the form of field:desc/asc (ex. name:asc)
+ *         description: Sort by field:desc/asc (e.g., name:asc)
  *       - in: query
  *         name: limit
  *         schema:
@@ -151,20 +149,20 @@ module.exports = router;
 
 /**
  * @swagger
- * /tenants/{id}:
+ * /tenants/{tenantId}:
  *   get:
  *     summary: Get a tenant
- *     description: Logged in users can fetch only their own tenant information. Only admins can fetch other tenants.
+ *     description: Only admins can fetch any tenant. Regular users can only fetch their own tenant.
  *     tags: [Tenants]
  *     security:
  *       - bearerAuth: []
  *     parameters:
  *       - in: path
- *         name: id
+ *         name: tenantId
  *         required: true
  *         schema:
  *           type: string
- *         description: Tenant id
+ *         description: Tenant ID
  *     responses:
  *       "200":
  *         description: OK
@@ -181,23 +179,37 @@ module.exports = router;
  *
  *   patch:
  *     summary: Update a tenant
- *     description: Logged in users can only update their own information. Only admins can update other tenants.
+ *     description: Only admins can update tenant details.
  *     tags: [Tenants]
  *     security:
  *       - bearerAuth: []
  *     parameters:
  *       - in: path
- *         name: id
+ *         name: tenantId
  *         required: true
  *         schema:
  *           type: string
- *         description: Tenant id
+ *         description: Tenant ID
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/Tenant'
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               tenantKey:
+ *                 type: string
+ *               active:
+ *                 type: boolean
+ *               status:
+ *                 type: string
+ *             example:
+ *               name: Updated Tenant Name
+ *               tenantKey: updatedKey123
+ *               active: false
+ *               status: inactive
  *     responses:
  *       "200":
  *         description: OK
@@ -205,8 +217,6 @@ module.exports = router;
  *           application/json:
  *             schema:
  *                $ref: '#/components/schemas/Tenant'
- *       "400":
- *         $ref: '#/components/responses/DuplicateEmail'
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
@@ -216,19 +226,19 @@ module.exports = router;
  *
  *   delete:
  *     summary: Delete a tenant
- *     description: Logged in users can delete only themselves. Only admins can delete other tenants.
+ *     description: Only admins can delete tenants.
  *     tags: [Tenants]
  *     security:
  *       - bearerAuth: []
  *     parameters:
  *       - in: path
- *         name: id
+ *         name: tenantId
  *         required: true
  *         schema:
  *           type: string
- *         description: Tenant id
+ *         description: Tenant ID
  *     responses:
- *       "200":
+ *       "204":
  *         description: No content
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
