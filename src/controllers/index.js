@@ -2,3 +2,4 @@ module.exports.authController = require('./auth.controller');
 module.exports.userController = require('./user.controller');
 module.exports.tenantController = require('./tenant.controller');
 module.exports.permissionController = require('./permission.controller');
+module.exports.applicationController = require('./application.controller');

@@ -36,6 +36,17 @@ components:
         active: true
         status: active
 
+    Application:
+      type: object
+      properties:
+        name:
+          type: string
+        active:
+          type: boolean
+      example:
+        name: fake name
+        active: true
+
     Token:
       type: object
       properties:

@@ -42,15 +42,11 @@ module.exports = router;
  *           schema:
  *             type: object
  *             required:
- *               - tenantUUID
  *               - name
  *               - tenantKey
  *               - active
  *               - status
  *             properties:
- *               tenantUUID:
- *                 type: string
- *                 format: uuid
  *               name:
  *                 type: string
  *               tenantKey:

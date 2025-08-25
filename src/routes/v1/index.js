@@ -4,6 +4,7 @@ const userRoute = require('./user.route');
 const docsRoute = require('./docs.route');
 const tenantRoute = require('./tenant.route');
 const permissionRoute = require('./permission.route');
+const applicationRoute = require('./application.route');
 const config = require('../../config/config');
 
 const router = express.Router();
@@ -24,7 +25,11 @@ const defaultRoutes = [
   {
     path: '/permissions',
     route: permissionRoute,
-  }
+  },
+  {
+    path: '/applications',
+    route: applicationRoute,
+  },
 ];
 
 const devRoutes = [
