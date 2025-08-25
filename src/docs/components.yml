@@ -22,9 +22,6 @@ components:
     Tenant:
       type: object
       properties:
-        tenantUUID:
-          type: string
-          format: uuid
         name:
           type: string
         tenantKey:
@@ -36,12 +33,11 @@ components:
         updateByUserId:
           type: string
       example:
-        tenantUUID: 123e4567-e89b-12d3-a456-426614174000
         name: fake name
         tenantKey: fakeTenantKey
         active: true
         status: active
-        updateByUserId: Gz6TkBL4Rqx9oB7Sn276
+        updateByUserId: aff44340-dee6-40e7-98d3-bf41bddadff1
 
     Token:
       type: object

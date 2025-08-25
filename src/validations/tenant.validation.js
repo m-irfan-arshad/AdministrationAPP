@@ -3,7 +3,6 @@ const { password, objectId } = require('./custom.validation');
 
 const createTenant = {
   body: Joi.object().keys({
-    tenantUUID: Joi.string().uuid(),
     name: Joi.string().required(),
     tenantKey: Joi.string().required(),
     active: Joi.boolean().required(),

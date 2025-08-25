@@ -1,3 +1,4 @@
+const { v4: uuidv4 } = require('uuid');
 const httpStatus = require('http-status');
 const ApiError = require('../utils/ApiError');
 const { tenantsCollection } = require('../lib/firestore');
@@ -34,8 +35,13 @@ async function queryTenants(filter = {}, options = {}) {
 }
 
 async function createTenant(tenantData) {
-  const tenantRef = await tenantsCollection.add(tenantData);
-  return { id: tenantRef.id, ...tenantData };
+  const newId = uuidv4();
+  const now = new Date();
+  const newTenant = { ...tenantData, createdAt: now, updatedAt: now };
+  const docRef = tenantsCollection.doc(newId);
+  await docRef.set(newTenant);
+  const snapshot = await docRef.get();
+  return { id: snapshot.id, ...snapshot.data() };
 }
 
 async function getTenantById(tenantId) {

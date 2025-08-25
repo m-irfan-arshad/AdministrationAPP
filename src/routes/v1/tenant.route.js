@@ -63,12 +63,11 @@ module.exports = router;
  *               updateByUserId:
  *                 type: string
  *             example:
- *               tenantUUID: 123e4567-e89b-12d3-a456-426614174000
  *               name: Example Tenant
  *               tenantKey: tenantKey123
  *               active: true
  *               status: active
- *               updateByUserId: Gz6TkBL4Rqx9oB7Sn276
+ *               updateByUserId: aff44340-dee6-40e7-98d3-bf41bddadff1
  *     responses:
  *       "201":
  *         description: Created

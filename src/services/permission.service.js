@@ -1,3 +1,4 @@
+const { v4: uuidv4 } = require('uuid');
 const httpStatus = require('http-status');
 const ApiError = require('../utils/ApiError');
 const { permissionsCollection } = require('../lib/firestore');
@@ -53,8 +54,13 @@ async function createPermission(permissionData) {
   if (exists) {
     throw new ApiError(httpStatus.CONFLICT, 'Permission already exists');
   }
-  const permissionRef = await permissionsCollection.add(permissionData);
-  return { id: permissionRef.id, ...permissionData };
+  const newId = uuidv4();
+  const now = new Date();
+  const newPermission = { ...permissionData, createdAt: now, updatedAt: now };
+  const docRef = permissionsCollection.doc(newId);
+  await docRef.set(newPermission);
+  const snapshot = await docRef.get();
+  return { id: snapshot.id, ...snapshot.data() };
 }
 
 async function getPermissionById(permissionId) {

@@ -1,3 +1,4 @@
+const { v4: uuidv4 } = require('uuid');
 const httpStatus = require('http-status');
 const bcrypt = require('bcryptjs');
 const ApiError = require('../utils/ApiError');
@@ -22,9 +23,10 @@ const createUser = async (userBody) => {
     updatedAt: now,
   };
 
-  const docRef = await usersCollection.add(newUser);
+  const newId = uuidv4();
+  const docRef = usersCollection.doc(newId);
+  await docRef.set(newUser);
   const snapshot = await docRef.get();
-
   return { id: snapshot.id, ...snapshot.data() };
 };
 

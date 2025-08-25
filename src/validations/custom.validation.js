@@ -1,6 +1,6 @@
 const objectId = (value, helpers) => {
-  if (!value.match(/^[A-Za-z0-9_-]{20}$/)) {
-    return helpers.message('"{{#label}}" must be a valid document id');
+  if (!value.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i)) {
+    return helpers.message('"{{#label}}" must be a valid UUID');
   }
   return value;
 };
