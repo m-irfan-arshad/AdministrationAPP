@@ -8,18 +8,18 @@ const router = express.Router();
 
 router
   .route('/')
-  .post(auth('manageUsers'), validate(userValidation.createUser), userController.createUser)
-  .get(auth('getUsers'), validate(userValidation.getUsers), userController.getUsers);
+  .post(auth('superAdmin'), validate(userValidation.createUser), userController.createUser)
+  .get(auth('superAdmin'), validate(userValidation.getUsers), userController.getUsers);
 
 router
   .route('/:userId')
-  .get(auth('getUsers'), validate(userValidation.getUser), userController.getUser)
-  .patch(auth('manageUsers'), validate(userValidation.updateUser), userController.updateUser)
-  .delete(auth('manageUsers'), validate(userValidation.deleteUser), userController.deleteUser);
+  .get(auth('superAdmin'), validate(userValidation.getUser), userController.getUser)
+  .patch(auth('superAdmin'), validate(userValidation.updateUser), userController.updateUser)
+  .delete(auth('superAdmin'), validate(userValidation.deleteUser), userController.deleteUser);
 
 router
   .route('/:userId/setPassword')
-  .patch(auth('manageUsers'), validate(userValidation.setPassword), userController.setPassword);
+  .patch(auth('superAdmin'), validate(userValidation.setPassword), userController.setPassword);
 
 module.exports = router;
 /**

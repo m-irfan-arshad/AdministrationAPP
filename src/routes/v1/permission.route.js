@@ -8,14 +8,14 @@ const router = express.Router();
 
 router
   .route('/')
-  .post(auth('managePermissions'), validate(permissionValidation.createPermission), permissionController.createPermission)
-  .get(auth('getPermissions'), validate(permissionValidation.getPermissions), permissionController.getPermissions);
+  .post(auth('superAdmin'), validate(permissionValidation.createPermission), permissionController.createPermission)
+  .get(auth('superAdmin'), validate(permissionValidation.getPermissions), permissionController.getPermissions);
 
 router
   .route('/:permissionId')
-  .get(auth('getPermissions'), validate(permissionValidation.getPermission), permissionController.getPermission)
-  .patch(auth('managePermissions'), validate(permissionValidation.updatePermission), permissionController.updatePermission)
-  .delete(auth('managePermissions'), validate(permissionValidation.deletePermission), permissionController.deletePermission);
+  .get(auth('superAdmin'), validate(permissionValidation.getPermission), permissionController.getPermission)
+  .patch(auth('superAdmin'), validate(permissionValidation.updatePermission), permissionController.updatePermission)
+  .delete(auth('superAdmin'), validate(permissionValidation.deletePermission), permissionController.deletePermission);
 
 module.exports = router;
 

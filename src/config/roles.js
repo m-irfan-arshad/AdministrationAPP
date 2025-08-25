@@ -1,6 +1,6 @@
 const allRoles = {
   user: [],
-  admin: ['getUsers', 'manageUsers', 'getTenants', 'manageTenants', 'getPermissions', 'managePermissions'],
+  admin: ['superAdmin'],
 };
 
 const roles = Object.keys(allRoles);

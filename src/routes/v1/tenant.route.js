@@ -8,14 +8,14 @@ const router = express.Router();
 
 router
   .route('/')
-  .post(auth('manageTenants'), validate(tenantValidation.createTenant), tenantController.createTenant)
-  .get(auth('getTenants'), validate(tenantValidation.getTenants), tenantController.getTenants);
+  .post(auth('superAdmin'), validate(tenantValidation.createTenant), tenantController.createTenant)
+  .get(auth('superAdmin'), validate(tenantValidation.getTenants), tenantController.getTenants);
 
 router
   .route('/:tenantId')
-  .get(auth('getTenants'), validate(tenantValidation.getTenant), tenantController.getTenant)
-  .patch(auth('manageTenants'), validate(tenantValidation.updateTenant), tenantController.updateTenant)
-  .delete(auth('manageTenants'), validate(tenantValidation.deleteTenant), tenantController.deleteTenant);
+  .get(auth('superAdmin'), validate(tenantValidation.getTenant), tenantController.getTenant)
+  .patch(auth('superAdmin'), validate(tenantValidation.updateTenant), tenantController.updateTenant)
+  .delete(auth('superAdmin'), validate(tenantValidation.deleteTenant), tenantController.deleteTenant);
 
 module.exports = router;
 
