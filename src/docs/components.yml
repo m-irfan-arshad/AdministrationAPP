@@ -30,14 +30,11 @@ components:
           type: boolean
         status:
           type: string
-        updateByUserId:
-          type: string
       example:
         name: fake name
         tenantKey: fakeTenantKey
         active: true
         status: active
-        updateByUserId: aff44340-dee6-40e7-98d3-bf41bddadff1
 
     Token:
       type: object

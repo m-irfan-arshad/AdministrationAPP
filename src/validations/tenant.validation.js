@@ -7,7 +7,6 @@ const createTenant = {
     tenantKey: Joi.string().required(),
     active: Joi.boolean().required(),
     status: Joi.string().required(),
-    updateByUserId: Joi.string().custom(objectId).required(),
   }),
 };
 
