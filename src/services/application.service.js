@@ -34,7 +34,16 @@ async function queryApplications(filter = {}, options = {}) {
   };
 }
 
+async function checkIfApplicationExists(name) {
+  const snapshot = await applicationsCollection.where('name', '==', name).limit(1).get();
+  return !snapshot.empty;
+}
+
 async function createApplication(applicationData) {
+  const exists = await checkIfApplicationExists(applicationData.name);
+  if (exists) {
+    throw new ApiError(httpStatus.CONFLICT, 'Application already exists');
+  }
   const newId = uuidv4();
   const now = new Date();
   const newApplication = { ...applicationData, createdAt: now, updatedAt: now };

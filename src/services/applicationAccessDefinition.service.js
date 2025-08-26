@@ -34,7 +34,21 @@ async function queryApplicationAccessDefinitions(applicationId, filter = {}, opt
   };
 }
 
+async function checkIfApplicationAccessDefinitionExists(applicationId, description) {
+  const snapshot = await applicationAccessDefinitionsCollection
+    .where('applicationId', '==', applicationId)
+    .where('description', '==', description)
+    .limit(1)
+    .get();
+  return !snapshot.empty;
+}
+
 async function createApplicationAccessDefinition(applicationAccessDefinitionData) {
+  const { applicationId, description } = applicationAccessDefinitionData;
+  const exists = await checkIfApplicationAccessDefinitionExists(applicationId, description);
+  if (exists) {
+    throw new ApiError(httpStatus.CONFLICT, 'ApplicationAccessDefinition already exists');
+  }
   const newId = uuidv4();
   const now = new Date();
   const newApplicationAccessDefinition = { ...applicationAccessDefinitionData, createdAt: now, updatedAt: now };
