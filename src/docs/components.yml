@@ -14,7 +14,7 @@ components:
           type: string
           enum: [user, admin]
       example:
-        id: 5ebac534954b54139806c112
+        id: f132e22e-d798-427d-8c59-9c2cc7009c18
         email: fake@example.com
         name: fake name
         role: user
@@ -45,6 +45,20 @@ components:
           type: boolean
       example:
         name: fake name
+        active: true
+
+    ApplicationAccessDefinition:
+      type: object
+      properties:
+        id:
+          type: string
+        applicationId:
+          type: string
+        active:
+          type: boolean
+      example:
+        id: f132e22e-d798-427d-8c59-9c2cc7009c18
+        applicationId: f132e22e-d798-427d-8c59-9c2cc7009c18
         active: true
 
     Token:

@@ -3,6 +3,8 @@ const auth = require('../../middlewares/auth');
 const validate = require('../../middlewares/validate');
 const applicationValidation = require('../../validations/application.validation');
 const applicationController = require('../../controllers/application.controller');
+const { applicationAccessDefinitionValidation } = require('../../validations');
+const { applicationAccessDefinitionController } = require('../../controllers');
 
 const router = express.Router();
 
@@ -16,6 +18,14 @@ router
   .get(auth('superAdmin'), validate(applicationValidation.getApplication), applicationController.getApplication)
   .patch(auth('superAdmin'), validate(applicationValidation.updateApplication), applicationController.updateApplication)
   .delete(auth('superAdmin'), validate(applicationValidation.deleteApplication), applicationController.deleteApplication);
+
+router
+  .route('/:applicationId/application-access-definitions')
+  .get(
+    auth('superAdmin'),
+    validate(applicationAccessDefinitionValidation.getApplicationAccessDefinitions),
+    applicationAccessDefinitionController.getApplicationAccessDefinitions
+  );
 
 module.exports = router;
 
@@ -223,4 +233,70 @@ module.exports = router;
  *         $ref: '#/components/responses/Forbidden'
  *       "404":
  *         $ref: '#/components/responses/NotFound'
+ */
+
+/**
+ * @swagger
+ * /applications/{applicationId}/application-access-definitions:
+ *   get:
+ *     summary: Get all Application Access Definitions for a specific application
+ *     description: Only super admins can retrieve Application Access Definitions for a given application.
+ *     tags: [Applications]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: applicationId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Application ID
+ *       - in: query
+ *         name: active
+ *         schema:
+ *           type: boolean
+ *         description: Filter by active status
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *         description: Sort by field:desc/asc (e.g., description:asc)
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 10
+ *         description: Maximum number of results per page
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *         description: Page number
+ *     responses:
+ *       "200":
+ *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 results:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/ApplicationAccessDefinition'
+ *                 page:
+ *                   type: integer
+ *                 limit:
+ *                   type: integer
+ *                 totalPages:
+ *                   type: integer
+ *                 totalResults:
+ *                   type: integer
+ *       "401":
+ *         $ref: '#/components/responses/Unauthorized'
+ *       "403":
+ *         $ref: '#/components/responses/Forbidden'
  */
