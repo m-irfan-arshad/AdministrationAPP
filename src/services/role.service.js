@@ -81,9 +81,19 @@ async function updateRole(roleId, updateData) {
   if (!roleDoc.exists) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Role not found');
   }
-  const exists = await checkIfRoleExists(updateData.name);
-  if (exists) {
-    throw new ApiError(httpStatus.CONFLICT, 'Role already exists');
+  if (updateData.name) {
+    const nameExists = await checkIfRoleNameExists(updateData.name);
+    if (nameExists) {
+      throw new ApiError(httpStatus.CONFLICT, 'Role already exists');
+    }
+  }
+  if (updateData.defaultApplicationAccessDefinition) {
+    const defaultAccessExists = await checkIfRoleDefaultApplicationAccessDefinitionExists(
+      updateData.defaultApplicationAccessDefinition
+    );
+    if (defaultAccessExists) {
+      throw new ApiError(httpStatus.CONFLICT, 'Role with this default application access definition already exists');
+    }
   }
   await roleRef.update(updateData);
   return { id: roleId, ...updateData };
