@@ -74,6 +74,13 @@ async function updateApplicationAccessDefinition(applicationAccessDefinitionId, 
   if (!applicationAccessDefinitionDoc.exists) {
     throw new ApiError(httpStatus.NOT_FOUND, 'ApplicationAccessDefinition not found');
   }
+  const exists = await checkIfApplicationAccessDefinitionExists(
+    applicationAccessDefinitionDoc.data().applicationId,
+    updateData.description
+  );
+  if (exists) {
+    throw new ApiError(httpStatus.CONFLICT, 'ApplicationAccessDefinition already exists');
+  }
   await applicationAccessDefinitionRef.update(updateData);
   return { id: applicationAccessDefinitionId, ...updateData };
 }

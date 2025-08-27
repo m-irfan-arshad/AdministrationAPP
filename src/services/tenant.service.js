@@ -67,6 +67,10 @@ async function updateTenant(tenantId, updateData) {
   if (!tenantDoc.exists) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Tenant not found');
   }
+  const exists = await checkIfTenantExists(updateData.name);
+  if (exists) {
+    throw new ApiError(httpStatus.CONFLICT, 'Tenant already exists');
+  }
   await tenantRef.update(updateData);
   return { id: tenantId, ...updateData };
 }

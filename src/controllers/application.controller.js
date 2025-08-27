@@ -13,7 +13,7 @@ const createApplication = catchAsync(async (req, res) => {
 });
 
 const getApplications = catchAsync(async (req, res) => {
-  const filter = pick(req.query, ['name', 'role']);
+  const filter = pick(req.query, ['name', 'active']);
   const options = pick(req.query, ['sortBy', 'limit', 'page']);
   const result = await applicationService.queryApplications(filter, options);
   res.send(result);

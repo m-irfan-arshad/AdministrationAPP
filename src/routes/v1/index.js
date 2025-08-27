@@ -6,6 +6,7 @@ const tenantRoute = require('./tenant.route');
 const permissionRoute = require('./permission.route');
 const applicationRoute = require('./application.route');
 const applicationAccessDefinitionRoute = require('./applicationAccessDefinition.route');
+const roleRoute = require('./role.route');
 const config = require('../../config/config');
 
 const router = express.Router();
@@ -34,6 +35,10 @@ const defaultRoutes = [
   {
     path: '/application-access-definitions',
     route: applicationAccessDefinitionRoute,
+  },
+  {
+    path: '/roles',
+    route: roleRoute,
   },
 ];
 

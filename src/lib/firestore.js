@@ -10,7 +10,7 @@ const tenantsCollection = firestore.collection('tenants');
 const permissionsCollection = firestore.collection('permissions');
 const applicationsCollection = firestore.collection('applications');
 const applicationAccessDefinitionsCollection = firestore.collection('applicationAccessDefinitions');
-
+const roleCollection = firestore.collection('role');
 module.exports = {
   usersCollection,
   blacklistedTokensCollection,
@@ -18,4 +18,5 @@ module.exports = {
   applicationsCollection,
   permissionsCollection,
   applicationAccessDefinitionsCollection,
+  roleCollection,
 };

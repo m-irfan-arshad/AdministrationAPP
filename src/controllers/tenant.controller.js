@@ -13,7 +13,7 @@ const createTenant = catchAsync(async (req, res) => {
 });
 
 const getTenants = catchAsync(async (req, res) => {
-  const filter = pick(req.query, ['name', 'role']);
+  const filter = pick(req.query, ['name', 'active', 'status']);
   const options = pick(req.query, ['sortBy', 'limit', 'page']);
   const result = await tenantService.queryTenants(filter, options);
   res.send(result);

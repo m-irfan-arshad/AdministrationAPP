@@ -13,7 +13,7 @@ const createApplicationAccessDefinition = catchAsync(async (req, res) => {
 });
 
 const getApplicationAccessDefinitions = catchAsync(async (req, res) => {
-  const filter = pick(req.query, ['name', 'role']);
+  const filter = pick(req.query, ['description', 'active']);
   const options = pick(req.query, ['sortBy', 'limit', 'page']);
   const result = await applicationAccessDefinitionService.queryApplicationAccessDefinitions(
     req.params.applicationId,

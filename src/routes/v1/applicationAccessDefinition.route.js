@@ -70,7 +70,7 @@ module.exports = router;
  *                 type: boolean
  *                 description: Active status of the access definition
  *             example:
- *               applicationId: "64fddf3e8b9e8a4c9c345d21"
+ *               applicationId: "f132e22e-d798-427d-8c59-9c2cc7009c18"
  *               description: "Example access definition"
  *               active: true
  *     responses:

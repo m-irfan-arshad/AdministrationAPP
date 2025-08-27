@@ -60,6 +60,24 @@ components:
         id: f132e22e-d798-427d-8c59-9c2cc7009c18
         applicationId: f132e22e-d798-427d-8c59-9c2cc7009c18
         active: true
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        roleType:
+          type: string
+        defaultApplicationAccessDefinition:
+          type: array
+          items:
+            type: string
+      example:
+        id: f132e22e-d798-427d-8c59-9c2cc7009c18
+        name: fake name
+        roleType: admin
+        defaultApplicationAccessDefinition: ["f132e22e-d798-427d-8c59-9c2cc7009c18"]
 
     Token:
       type: object

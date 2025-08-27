@@ -67,6 +67,10 @@ async function updateApplication(applicationId, updateData) {
   if (!applicationDoc.exists) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Application not found');
   }
+  const exists = await checkIfApplicationExists(updateData.name);
+  if (exists) {
+    throw new ApiError(httpStatus.CONFLICT, 'Application already exists');
+  }
   await applicationRef.update(updateData);
   return { id: applicationId, ...updateData };
 }
