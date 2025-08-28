@@ -14,7 +14,7 @@ components:
           type: string
           enum: [user, admin]
       example:
-        id: 5ebac534954b54139806c112
+        id: f132e22e-d798-427d-8c59-9c2cc7009c18
         email: fake@example.com
         name: fake name
         role: user
@@ -30,14 +30,54 @@ components:
           type: boolean
         status:
           type: string
-        updateByUserId:
-          type: string
       example:
         name: fake name
         tenantKey: fakeTenantKey
         active: true
         status: active
-        updateByUserId: aff44340-dee6-40e7-98d3-bf41bddadff1
+
+    Application:
+      type: object
+      properties:
+        name:
+          type: string
+        active:
+          type: boolean
+      example:
+        name: fake name
+        active: true
+
+    ApplicationAccessDefinition:
+      type: object
+      properties:
+        id:
+          type: string
+        applicationId:
+          type: string
+        active:
+          type: boolean
+      example:
+        id: f132e22e-d798-427d-8c59-9c2cc7009c18
+        applicationId: f132e22e-d798-427d-8c59-9c2cc7009c18
+        active: true
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        roleType:
+          type: string
+        defaultApplicationAccessDefinition:
+          type: array
+          items:
+            type: string
+      example:
+        id: f132e22e-d798-427d-8c59-9c2cc7009c18
+        name: fake name
+        roleType: admin
+        defaultApplicationAccessDefinition: ["f132e22e-d798-427d-8c59-9c2cc7009c18"]
 
     Token:
       type: object

@@ -34,7 +34,16 @@ async function queryTenants(filter = {}, options = {}) {
   };
 }
 
+async function checkIfTenantExists(name) {
+  const snapshot = await tenantsCollection.where('name', '==', name).limit(1).get();
+  return !snapshot.empty;
+}
+
 async function createTenant(tenantData) {
+  const exists = await checkIfTenantExists(tenantData.name);
+  if (exists) {
+    throw new ApiError(httpStatus.CONFLICT, 'Tenant already exists');
+  }
   const newId = uuidv4();
   const now = new Date();
   const newTenant = { ...tenantData, createdAt: now, updatedAt: now };
@@ -57,6 +66,10 @@ async function updateTenant(tenantId, updateData) {
   const tenantDoc = await tenantRef.get();
   if (!tenantDoc.exists) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Tenant not found');
+  }
+  const exists = await checkIfTenantExists(updateData.name);
+  if (exists) {
+    throw new ApiError(httpStatus.CONFLICT, 'Tenant already exists');
   }
   await tenantRef.update(updateData);
   return { id: tenantId, ...updateData };

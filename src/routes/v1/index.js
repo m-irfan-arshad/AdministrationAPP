@@ -4,6 +4,9 @@ const userRoute = require('./user.route');
 const docsRoute = require('./docs.route');
 const tenantRoute = require('./tenant.route');
 const permissionRoute = require('./permission.route');
+const applicationRoute = require('./application.route');
+const applicationAccessDefinitionRoute = require('./applicationAccessDefinition.route');
+const roleRoute = require('./role.route');
 const locationRoute = require('./location.route');
 const config = require('../../config/config');
 
@@ -30,6 +33,19 @@ const defaultRoutes = [
     path: '/locations',
     route: locationRoute,
   }
+  },
+  {
+    path: '/applications',
+    route: applicationRoute,
+  },
+  {
+    path: '/application-access-definitions',
+    route: applicationAccessDefinitionRoute,
+  },
+  {
+    path: '/roles',
+    route: roleRoute,
+  },
 ];
 
 const devRoutes = [

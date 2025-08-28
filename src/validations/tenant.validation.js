@@ -1,5 +1,5 @@
 const Joi = require('joi');
-const { password, objectId } = require('./custom.validation');
+const { objectId } = require('./custom.validation');
 
 const createTenant = {
   body: Joi.object().keys({
@@ -7,7 +7,6 @@ const createTenant = {
     tenantKey: Joi.string().required(),
     active: Joi.boolean().required(),
     status: Joi.string().required(),
-    updateByUserId: Joi.string().custom(objectId).required(),
   }),
 };
 
@@ -25,20 +24,19 @@ const getTenants = {
 const getTenant = {
   params: Joi.object().keys({
     tenantId: Joi.string().custom(objectId),
-    tenantUUID: Joi.string().uuid(),
   }),
 };
 
 const updateTenant = {
   params: Joi.object().keys({
     tenantId: Joi.required().custom(objectId),
-    tenantUUID: Joi.string().uuid(),
   }),
   body: Joi.object()
     .keys({
-      email: Joi.string().email(),
-      password: Joi.string().custom(password),
       name: Joi.string(),
+      tenantKey: Joi.string(),
+      active: Joi.boolean(),
+      status: Joi.string(),
     })
     .min(1),
 };
@@ -46,7 +44,6 @@ const updateTenant = {
 const deleteTenant = {
   params: Joi.object().keys({
     tenantId: Joi.string().custom(objectId),
-    tenantUUID: Joi.string().uuid(),
   }),
 };
 

@@ -42,16 +42,11 @@ module.exports = router;
  *           schema:
  *             type: object
  *             required:
- *               - tenantUUID
  *               - name
  *               - tenantKey
  *               - active
  *               - status
- *               - updateByUserId
  *             properties:
- *               tenantUUID:
- *                 type: string
- *                 format: uuid
  *               name:
  *                 type: string
  *               tenantKey:
@@ -60,14 +55,11 @@ module.exports = router;
  *                 type: boolean
  *               status:
  *                 type: string
- *               updateByUserId:
- *                 type: string
  *             example:
  *               name: Example Tenant
  *               tenantKey: tenantKey123
  *               active: true
  *               status: active
- *               updateByUserId: aff44340-dee6-40e7-98d3-bf41bddadff1
  *     responses:
  *       "201":
  *         description: Created

@@ -5,12 +5,15 @@ const catchAsync = require('../utils/catchAsync');
 const { tenantService } = require('../services');
 
 const createTenant = catchAsync(async (req, res) => {
-  const tenant = await tenantService.createTenant(req.body);
+  const tenant = await tenantService.createTenant({
+    ...req.body,
+    updateByUserId: req.user.id,
+  });
   res.status(httpStatus.CREATED).send(tenant);
 });
 
 const getTenants = catchAsync(async (req, res) => {
-  const filter = pick(req.query, ['name', 'role']);
+  const filter = pick(req.query, ['name', 'active', 'status']);
   const options = pick(req.query, ['sortBy', 'limit', 'page']);
   const result = await tenantService.queryTenants(filter, options);
   res.send(result);
@@ -25,7 +28,10 @@ const getTenant = catchAsync(async (req, res) => {
 });
 
 const updateTenant = catchAsync(async (req, res) => {
-  const tenant = await tenantService.updateTenant(req.params.tenantId, req.body);
+  const tenant = await tenantService.updateTenant(req.params.tenantId, {
+    ...req.body,
+    updateByUserId: req.user.id,
+  });
   res.send(tenant);
 });
 
