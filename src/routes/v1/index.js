@@ -32,7 +32,6 @@ const defaultRoutes = [
   {
     path: '/locations',
     route: locationRoute,
-  }
   },
   {
     path: '/applications',
