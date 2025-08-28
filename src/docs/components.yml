@@ -66,6 +66,45 @@ components:
           type: number
         message:
           type: string
+    Location:
+      type: object
+      required:
+        - name
+        - address
+        - state
+        - zip
+        - locationType
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        location:
+          type: string
+        address:
+          type: string
+        state:
+          type: string
+        zip:
+          type: string
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      example:
+        id: 5ebac534954b54139806c112
+        name: Headquarters
+        location: Main office
+        address: 123 Main St
+        state: IL
+        zip: '62701'
+        createdBy: 5ebac534954b54139806c112
+        createdAt: 2020-05-12T16:18:04.793Z
+        updatedAt: 2020-05-12T16:18:04.793Z
 
   responses:
     DuplicateEmail:
