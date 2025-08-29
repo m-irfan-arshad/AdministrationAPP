@@ -13,11 +13,14 @@ components:
         role:
           type: string
           enum: [user, admin]
+        isActive:
+          type: boolean
       example:
         id: f132e22e-d798-427d-8c59-9c2cc7009c18
         email: fake@example.com
         name: fake name
         role: user
+        isActive: true
 
     Tenant:
       type: object
@@ -77,7 +80,8 @@ components:
         id: f132e22e-d798-427d-8c59-9c2cc7009c18
         name: fake name
         roleType: admin
-        defaultApplicationAccessDefinition: ["f132e22e-d798-427d-8c59-9c2cc7009c18"]
+        defaultApplicationAccessDefinition:
+          ["f132e22e-d798-427d-8c59-9c2cc7009c18"]
 
     Token:
       type: object
@@ -141,7 +145,7 @@ components:
         location: Main office
         address: 123 Main St
         state: IL
-        zip: '62701'
+        zip: "62701"
         createdBy: 5ebac534954b54139806c112
         createdAt: 2020-05-12T16:18:04.793Z
         updatedAt: 2020-05-12T16:18:04.793Z

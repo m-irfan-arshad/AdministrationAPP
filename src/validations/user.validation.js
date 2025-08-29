@@ -3,9 +3,9 @@ const { password, objectId } = require('./custom.validation');
 
 const createUser = {
   body: Joi.object().keys({
+    name: Joi.string().required(),
     email: Joi.string().required().email(),
     password: Joi.string().required().custom(password),
-    name: Joi.string().required(),
     role: Joi.string().required().valid('user', 'admin'),
     isActive: Joi.boolean().required(),
   }),
@@ -15,7 +15,10 @@ const getUsers = {
   query: Joi.object().keys({
     name: Joi.string(),
     role: Joi.string(),
-    sortBy: Joi.string(),
+    isActive: Joi.boolean(),
+    search: Joi.string(),
+    sortBy: Joi.string().valid('name', 'email', 'role', 'isActive'),
+    sortOrder: Joi.string().valid('asc', 'desc'),
     limit: Joi.number().integer(),
     page: Joi.number().integer(),
   }),
@@ -33,8 +36,8 @@ const updateUser = {
   }),
   body: Joi.object()
     .keys({
-      email: Joi.string().email(),
       name: Joi.string(),
+      email: Joi.string().email(),
       role: Joi.string().valid('user', 'admin'),
       isActive: Joi.boolean(),
     })

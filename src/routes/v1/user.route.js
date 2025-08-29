@@ -22,6 +22,7 @@ router
   .patch(auth('superAdmin'), validate(userValidation.setPassword), userController.setPassword);
 
 module.exports = router;
+
 /**
  * @swagger
  * tags:
@@ -49,6 +50,7 @@ module.exports = router;
  *               - email
  *               - password
  *               - role
+ *               - isActive
  *             properties:
  *               name:
  *                 type: string
@@ -64,11 +66,14 @@ module.exports = router;
  *               role:
  *                  type: string
  *                  enum: [user, admin]
+ *               isActive:
+ *                 type: boolean
  *             example:
  *               name: fake name
  *               email: fake@example.com
  *               password: password1
  *               role: user
+ *               isActive: true
  *     responses:
  *       "201":
  *         description: Created
@@ -101,10 +106,27 @@ module.exports = router;
  *           type: string
  *         description: User role
  *       - in: query
+ *         name: isActive
+ *         schema:
+ *           type: boolean
+ *         description: Filter users by active status
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search term (applies to name or email)
+ *       - in: query
  *         name: sortBy
  *         schema:
  *           type: string
- *         description: sort by query in the form of field:desc/asc (ex. name:asc)
+ *           enum: [name, email, role, isActive]
+ *         description: Field to sort by
+ *       - in: query
+ *         name: sortOrder
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *         description: Sort order
  *       - in: query
  *         name: limit
  *         schema:
@@ -208,10 +230,14 @@ module.exports = router;
  *               role:
  *                 type: string
  *                 enum: [user, admin]
+ *               isActive:
+ *                 type: boolean
  *             example:
- *               name: fake name
- *               email: fake@example.com
- *               role: user
+ *               name: updated name
+ *               email: updated@example.com
+ *               role: admin
+ *               isActive: false
+ *             description: Must include at least one field to update
  *     responses:
  *       "200":
  *         description: OK
