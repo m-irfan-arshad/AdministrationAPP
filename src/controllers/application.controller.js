@@ -5,16 +5,13 @@ const catchAsync = require('../utils/catchAsync');
 const { applicationService } = require('../services');
 
 const createApplication = catchAsync(async (req, res) => {
-  const application = await applicationService.createApplication({
-    ...req.body,
-    updateByUserId: req.user.id,
-  });
+  const application = await applicationService.createApplication(req.body);
   res.status(httpStatus.CREATED).send(application);
 });
 
 const getApplications = catchAsync(async (req, res) => {
-  const filter = pick(req.query, ['name', 'active']);
-  const options = pick(req.query, ['sortBy', 'limit', 'page']);
+  const filter = pick(req.query, ['name', 'isActive']);
+  const options = pick(req.query, ['search', 'sortBy', 'limit', 'page']);
   const result = await applicationService.queryApplications(filter, options);
   res.send(result);
 });
@@ -28,10 +25,7 @@ const getApplication = catchAsync(async (req, res) => {
 });
 
 const updateApplication = catchAsync(async (req, res) => {
-  const application = await applicationService.updateApplication(req.params.applicationId, {
-    ...req.body,
-    updateByUserId: req.user.id,
-  });
+  const application = await applicationService.updateApplication(req.params.applicationId, req.body);
   res.send(application);
 });
 

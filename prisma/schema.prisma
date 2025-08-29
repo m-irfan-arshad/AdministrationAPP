@@ -16,7 +16,7 @@ datasource db {
 
 model Application {
   id                String                        @id @default(uuid())
-  name              String
+  name              String                        @unique
   isActive          Boolean                       @default(true)
   createdAt         DateTime                      @default(now())
   updatedAt         DateTime                      @updatedAt
@@ -34,19 +34,70 @@ model ApplicationAccessDefinition {
   isActive      Boolean     @default(true)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
+  roles         Role[]
 
   @@map("application_access_definitions")
 }
 
 model User {
-  id        String   @id @default(uuid())
+  id        String     @id @default(uuid())
   name      String
-  email     String   @unique
+  email     String     @unique
   password  String
-  isActive  Boolean  @default(true)
-  role      String   @default("user")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  isActive  Boolean    @default(true)
+  role      String     @default("user")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  Tenant    Tenant[]
+  Location  Location[]
 
   @@map("users")
+}
+
+model Tenant {
+  id          String     @id @default(uuid())
+  name        String     @unique
+  tenantKey   String     @unique
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  createdBy   User       @relation(fields: [createdById], references: [id])
+  createdById String
+  Location    Location[]
+
+  @@map("tenants")
+}
+
+model Location {
+  id           String   @id @default(uuid())
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+  tenantId     String
+  name         String
+  locationType String
+  address      String
+  zip          String
+  state        String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  createdBy    User     @relation(fields: [createdById], references: [id])
+  createdById  String
+
+  @@map("locations")
+}
+
+enum RoleType {
+  INTERNAL
+  EXTERNAL
+}
+
+model Role {
+  id                           String                        @id @default(uuid())
+  name                         String
+  roleType                     RoleType
+  createdAt                    DateTime                      @default(now())
+  updatedAt                    DateTime                      @updatedAt
+  applicationAccessDefinitions ApplicationAccessDefinition[]
+
+  @@map("roles")
 }

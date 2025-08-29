@@ -1,30 +1,46 @@
 const { v4: uuidv4 } = require('uuid');
 const httpStatus = require('http-status');
 const ApiError = require('../utils/ApiError');
-const { tenantsCollection } = require('../lib/firestore');
+const { prisma } = require('../client');
 
 async function queryTenants(filter = {}, options = {}) {
-  let query = tenantsCollection;
-
+  let whereFilters = {};
   for (const [key, value] of Object.entries(filter)) {
-    query = query.where(key, '==', value);
+    if (value !== undefined && value !== null) {
+      whereFilters[key] =
+        typeof value === 'string'
+          ? { contains: value, mode: 'insensitive' } // better for text fields
+          : { equals: value };
+    }
   }
 
-  if (options.sortBy) {
-    const [field, order] = options.sortBy.split(':');
-    query = query.orderBy(field, order === 'desc' ? 'desc' : 'asc');
-  }
-  const countSnapshot = await query.get();
-  const totalResults = countSnapshot.size;
+  let where = { ...whereFilters };
 
-  // Apply pagination
+  if (options.search) {
+    where = {
+      AND: [
+        whereFilters,
+        {
+          OR: [
+            { name: { contains: options.search, mode: 'insensitive' } },
+            { tenantKey: { contains: options.search, mode: 'insensitive' } },
+          ],
+        },
+      ],
+    };
+  }
+
+  const sortBy = options.sortBy || 'createdAt';
+  const sortOrder = options.sortOrder === 'desc' ? 'desc' : 'asc';
+
   const limit = options.limit ? parseInt(options.limit, 10) : 10;
   const page = options.page ? parseInt(options.page, 10) : 1;
-  const offset = (page - 1) * limit;
-  query = query.limit(limit).offset(offset);
 
-  const snapshot = await query.get();
-  const results = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  let results = await prisma.tenant.findMany({
+    where: Object.keys(where).length ? where : undefined,
+    orderBy: { [sortBy]: sortOrder },
+  });
+  const totalResults = results.length;
 
   return {
     results,
@@ -35,8 +51,10 @@ async function queryTenants(filter = {}, options = {}) {
 }
 
 async function checkIfTenantExists(name) {
-  const snapshot = await tenantsCollection.where('name', '==', name).limit(1).get();
-  return !snapshot.empty;
+  const tenant = await prisma.tenant.findUnique({
+    where: { name },
+  });
+  return !!tenant;
 }
 
 async function createTenant(tenantData) {
@@ -44,45 +62,51 @@ async function createTenant(tenantData) {
   if (exists) {
     throw new ApiError(httpStatus.CONFLICT, 'Tenant already exists');
   }
-  const newId = uuidv4();
-  const now = new Date();
-  const newTenant = { ...tenantData, createdAt: now, updatedAt: now };
-  const docRef = tenantsCollection.doc(newId);
-  await docRef.set(newTenant);
-  const snapshot = await docRef.get();
-  return { id: snapshot.id, ...snapshot.data() };
+  const tenant = await prisma.tenant.create({
+    data: tenantData,
+  });
+  return tenant;
 }
 
 async function getTenantById(tenantId) {
-  const tenantDoc = await tenantsCollection.doc(tenantId).get();
-  if (!tenantDoc.exists) {
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+  });
+  if (!tenant) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Tenant not found');
   }
-  return { id: tenantDoc.id, ...tenantDoc.data() };
+  return tenant;
 }
 
 async function updateTenant(tenantId, updateData) {
-  const tenantRef = tenantsCollection.doc(tenantId);
-  const tenantDoc = await tenantRef.get();
-  if (!tenantDoc.exists) {
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+  });
+  if (!tenant) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Tenant not found');
   }
   const exists = await checkIfTenantExists(updateData.name);
   if (exists) {
     throw new ApiError(httpStatus.CONFLICT, 'Tenant already exists');
   }
-  await tenantRef.update(updateData);
+  await prisma.tenant.update({
+    where: { id: tenantId },
+    data: updateData,
+  });
   return { id: tenantId, ...updateData };
 }
 
 async function deleteTenant(tenantId) {
-  const tenantRef = tenantsCollection.doc(tenantId);
-  const tenantDoc = await tenantRef.get();
-  if (!tenantDoc.exists) {
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+  });
+  if (!tenant) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Tenant not found');
   }
-  await tenantRef.delete();
-  return { id: tenantId };
+  await prisma.tenant.delete({
+    where: { id: tenantId },
+  });
+  return tenant;
 }
 
 module.exports = {

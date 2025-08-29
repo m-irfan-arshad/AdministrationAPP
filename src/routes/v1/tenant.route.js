@@ -18,7 +18,6 @@ router
   .delete(auth('superAdmin'), validate(tenantValidation.deleteTenant), tenantController.deleteTenant);
 
 module.exports = router;
-
 /**
  * @swagger
  * tags:
@@ -31,7 +30,7 @@ module.exports = router;
  * /tenants:
  *   post:
  *     summary: Create a tenant
- *     description: Only admins can create tenants.
+ *     description: Only super admins can create tenants.
  *     tags: [Tenants]
  *     security:
  *       - bearerAuth: []
@@ -44,29 +43,30 @@ module.exports = router;
  *             required:
  *               - name
  *               - tenantKey
- *               - active
- *               - status
+ *               - isActive
  *             properties:
  *               name:
  *                 type: string
+ *                 description: Name of the tenant
  *               tenantKey:
  *                 type: string
- *               active:
+ *                 description: Unique tenant identifier
+ *               isActive:
  *                 type: boolean
- *               status:
- *                 type: string
+ *                 description: Whether the tenant is active
  *             example:
  *               name: Example Tenant
  *               tenantKey: tenantKey123
- *               active: true
- *               status: active
+ *               isActive: true
  *     responses:
  *       "201":
- *         description: Created
+ *         description: Tenant successfully created
  *         content:
  *           application/json:
  *             schema:
  *                $ref: '#/components/schemas/Tenant'
+ *       "400":
+ *         description: Bad request - Validation error
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
@@ -74,7 +74,7 @@ module.exports = router;
  *
  *   get:
  *     summary: Get all tenants
- *     description: Only admins can retrieve all tenants.
+ *     description: Only super admins can retrieve tenants.
  *     tags: [Tenants]
  *     security:
  *       - bearerAuth: []
@@ -83,17 +83,29 @@ module.exports = router;
  *         name: name
  *         schema:
  *           type: string
- *         description: Tenant name
+ *         description: Filter by tenant name
  *       - in: query
- *         name: status
+ *         name: isActive
+ *         schema:
+ *           type: boolean
+ *         description: Filter by tenant active status
+ *       - in: query
+ *         name: search
  *         schema:
  *           type: string
- *         description: Tenant status
+ *         description: Search across name and tenantKey
  *       - in: query
  *         name: sortBy
  *         schema:
  *           type: string
- *         description: Sort by field:desc/asc (e.g., name:asc)
+ *           enum: [name, tenantKey, isActive]
+ *         description: Field to sort by
+ *       - in: query
+ *         name: sortOrder
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *         description: Sort order (ascending or descending)
  *       - in: query
  *         name: limit
  *         schema:
@@ -110,7 +122,7 @@ module.exports = router;
  *         description: Page number
  *     responses:
  *       "200":
- *         description: OK
+ *         description: List of tenants retrieved
  *         content:
  *           application/json:
  *             schema:
@@ -122,16 +134,12 @@ module.exports = router;
  *                     $ref: '#/components/schemas/Tenant'
  *                 page:
  *                   type: integer
- *                   example: 1
  *                 limit:
  *                   type: integer
- *                   example: 10
  *                 totalPages:
  *                   type: integer
- *                   example: 1
  *                 totalResults:
  *                   type: integer
- *                   example: 1
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
@@ -142,8 +150,8 @@ module.exports = router;
  * @swagger
  * /tenants/{tenantId}:
  *   get:
- *     summary: Get a tenant
- *     description: Only admins can fetch any tenant. Regular users can only fetch their own tenant.
+ *     summary: Get a tenant by ID
+ *     description: Only super admins can retrieve tenant details.
  *     tags: [Tenants]
  *     security:
  *       - bearerAuth: []
@@ -153,10 +161,10 @@ module.exports = router;
  *         required: true
  *         schema:
  *           type: string
- *         description: Tenant ID
+ *         description: Tenant ID (MongoDB ObjectId)
  *     responses:
  *       "200":
- *         description: OK
+ *         description: Tenant retrieved successfully
  *         content:
  *           application/json:
  *             schema:
@@ -170,7 +178,7 @@ module.exports = router;
  *
  *   patch:
  *     summary: Update a tenant
- *     description: Only admins can update tenant details.
+ *     description: Only super admins can update tenant details.
  *     tags: [Tenants]
  *     security:
  *       - bearerAuth: []
@@ -180,34 +188,37 @@ module.exports = router;
  *         required: true
  *         schema:
  *           type: string
- *         description: Tenant ID
+ *         description: Tenant ID (MongoDB ObjectId)
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
+ *             required:
+ *               - name
+ *               - tenantKey
+ *               - isActive
  *             properties:
  *               name:
  *                 type: string
  *               tenantKey:
  *                 type: string
- *               active:
+ *               isActive:
  *                 type: boolean
- *               status:
- *                 type: string
  *             example:
  *               name: Updated Tenant Name
  *               tenantKey: updatedKey123
- *               active: false
- *               status: inactive
+ *               isActive: false
  *     responses:
  *       "200":
- *         description: OK
+ *         description: Tenant updated successfully
  *         content:
  *           application/json:
  *             schema:
  *                $ref: '#/components/schemas/Tenant'
+ *       "400":
+ *         description: Bad request - Validation error
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
@@ -217,7 +228,7 @@ module.exports = router;
  *
  *   delete:
  *     summary: Delete a tenant
- *     description: Only admins can delete tenants.
+ *     description: Only super admins can delete tenants.
  *     tags: [Tenants]
  *     security:
  *       - bearerAuth: []
@@ -227,10 +238,10 @@ module.exports = router;
  *         required: true
  *         schema:
  *           type: string
- *         description: Tenant ID
+ *         description: Tenant ID (MongoDB ObjectId)
  *     responses:
  *       "204":
- *         description: No content
+ *         description: Tenant deleted successfully (No Content)
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":

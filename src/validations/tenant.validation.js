@@ -5,17 +5,17 @@ const createTenant = {
   body: Joi.object().keys({
     name: Joi.string().required(),
     tenantKey: Joi.string().required(),
-    active: Joi.boolean().required(),
-    status: Joi.string().required(),
+    isActive: Joi.boolean().required(),
   }),
 };
 
 const getTenants = {
   query: Joi.object().keys({
     name: Joi.string(),
-    active: Joi.boolean(),
-    status: Joi.string(),
-    sortBy: Joi.string(),
+    isActive: Joi.boolean(),
+    search: Joi.string(),
+    sortBy: Joi.string().valid('name', 'tenantKey', 'isActive'),
+    sortOrder: Joi.string().valid('asc', 'desc'),
     limit: Joi.number().integer(),
     page: Joi.number().integer(),
   }),
@@ -35,8 +35,7 @@ const updateTenant = {
     .keys({
       name: Joi.string(),
       tenantKey: Joi.string(),
-      active: Joi.boolean(),
-      status: Joi.string(),
+      isActive: Joi.boolean(),
     })
     .min(1),
 };

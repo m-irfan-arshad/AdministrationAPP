@@ -28,7 +28,6 @@ router
   );
 
 module.exports = router;
-
 /**
  * @swagger
  * tags:
@@ -53,22 +52,26 @@ module.exports = router;
  *             type: object
  *             required:
  *               - name
- *               - active
+ *               - isActive
  *             properties:
  *               name:
  *                 type: string
- *               active:
+ *                 description: Name of the application
+ *               isActive:
  *                 type: boolean
+ *                 description: Whether the application is active
  *             example:
  *               name: Example Application
- *               active: true
+ *               isActive: true
  *     responses:
  *       "201":
- *         description: Created
+ *         description: Application successfully created
  *         content:
  *           application/json:
  *             schema:
  *                $ref: '#/components/schemas/Application'
+ *       "400":
+ *         description: Bad request - Validation error
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
@@ -85,23 +88,35 @@ module.exports = router;
  *         name: name
  *         schema:
  *           type: string
- *         description: Application name
+ *         description: Filter by application name
  *       - in: query
- *         name: active
+ *         name: isActive
  *         schema:
  *           type: boolean
- *         description: Application active status
+ *         description: Filter by active status
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search across name
  *       - in: query
  *         name: sortBy
  *         schema:
  *           type: string
- *         description: Sort by field:desc/asc (e.g., name:asc)
+ *           enum: [name, isActive]
+ *         description: Field to sort by
+ *       - in: query
+ *         name: sortOrder
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *         description: Sort order (ascending or descending)
  *       - in: query
  *         name: limit
  *         schema:
  *           type: integer
  *           minimum: 1
- *           default: 10
+ *         default: 10
  *         description: Maximum number of results per page
  *       - in: query
  *         name: page
@@ -112,7 +127,7 @@ module.exports = router;
  *         description: Page number
  *     responses:
  *       "200":
- *         description: OK
+ *         description: List of applications retrieved successfully
  *         content:
  *           application/json:
  *             schema:
@@ -124,16 +139,12 @@ module.exports = router;
  *                     $ref: '#/components/schemas/Application'
  *                 page:
  *                   type: integer
- *                   example: 1
  *                 limit:
  *                   type: integer
- *                   example: 10
  *                 totalPages:
  *                   type: integer
- *                   example: 1
  *                 totalResults:
  *                   type: integer
- *                   example: 1
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
@@ -155,10 +166,10 @@ module.exports = router;
  *         required: true
  *         schema:
  *           type: string
- *         description: Application ID
+ *         description: Application ID (MongoDB ObjectId)
  *     responses:
  *       "200":
- *         description: OK
+ *         description: Application retrieved successfully
  *         content:
  *           application/json:
  *             schema:
@@ -182,7 +193,7 @@ module.exports = router;
  *         required: true
  *         schema:
  *           type: string
- *         description: Application ID
+ *         description: Application ID (MongoDB ObjectId)
  *     requestBody:
  *       required: true
  *       content:
@@ -192,18 +203,20 @@ module.exports = router;
  *             properties:
  *               name:
  *                 type: string
- *               active:
+ *               isActive:
  *                 type: boolean
  *             example:
  *               name: Updated Application Name
- *               active: false
+ *               isActive: false
  *     responses:
  *       "200":
- *         description: OK
+ *         description: Application updated successfully
  *         content:
  *           application/json:
  *             schema:
  *                $ref: '#/components/schemas/Application'
+ *       "400":
+ *         description: Bad request - Validation error
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
@@ -223,10 +236,10 @@ module.exports = router;
  *         required: true
  *         schema:
  *           type: string
- *         description: Application ID
+ *         description: Application ID (MongoDB ObjectId)
  *     responses:
  *       "204":
- *         description: No content
+ *         description: Application deleted successfully (No Content)
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
@@ -250,23 +263,40 @@ module.exports = router;
  *         required: true
  *         schema:
  *           type: string
- *         description: Application ID
+ *         description: Application ID (MongoDB ObjectId)
  *       - in: query
- *         name: active
+ *         name: name
+ *         schema:
+ *           type: string
+ *         description: Filter by application name
+ *       - in: query
+ *         name: isActive
  *         schema:
  *           type: boolean
  *         description: Filter by active status
  *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search across name
+ *       - in: query
  *         name: sortBy
  *         schema:
  *           type: string
- *         description: Sort by field:desc/asc (e.g., description:asc)
+ *           enum: [name, isActive]
+ *         description: Field to sort by
+ *       - in: query
+ *         name: sortOrder
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *         description: Sort order (ascending or descending)
  *       - in: query
  *         name: limit
  *         schema:
  *           type: integer
  *           minimum: 1
- *           default: 10
+ *         default: 10
  *         description: Maximum number of results per page
  *       - in: query
  *         name: page
@@ -277,7 +307,7 @@ module.exports = router;
  *         description: Page number
  *     responses:
  *       "200":
- *         description: OK
+ *         description: List of Application Access Definitions retrieved
  *         content:
  *           application/json:
  *             schema:

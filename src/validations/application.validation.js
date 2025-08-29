@@ -4,15 +4,17 @@ const { objectId } = require('./custom.validation');
 const createApplication = {
   body: Joi.object().keys({
     name: Joi.string().required(),
-    active: Joi.boolean().required(),
+    isActive: Joi.boolean().required(),
   }),
 };
 
 const getApplications = {
   query: Joi.object().keys({
     name: Joi.string(),
-    active: Joi.boolean(),
-    sortBy: Joi.string(),
+    isActive: Joi.boolean(),
+    search: Joi.string(),
+    sortBy: Joi.string().valid('name', 'isActive'),
+    sortOrder: Joi.string().valid('asc', 'desc'),
     limit: Joi.number().integer(),
     page: Joi.number().integer(),
   }),
@@ -31,7 +33,7 @@ const updateApplication = {
   body: Joi.object()
     .keys({
       name: Joi.string(),
-      active: Joi.boolean(),
+      isActive: Joi.boolean(),
     })
     .min(1),
 };

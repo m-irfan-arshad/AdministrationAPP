@@ -29,26 +29,26 @@ components:
           type: string
         tenantKey:
           type: string
-        active:
+        isActive:
           type: boolean
         status:
           type: string
       example:
         name: fake name
         tenantKey: fakeTenantKey
-        active: true
-        status: active
+        isActive: true
+        status: isActive
 
     Application:
       type: object
       properties:
         name:
           type: string
-        active:
+        isActive:
           type: boolean
       example:
         name: fake name
-        active: true
+        isActive: true
 
     ApplicationAccessDefinition:
       type: object
@@ -57,12 +57,18 @@ components:
           type: string
         applicationId:
           type: string
-        active:
+        name:
+          type: string
+        description:
+          type: string
+        isActive:
           type: boolean
       example:
         id: f132e22e-d798-427d-8c59-9c2cc7009c18
         applicationId: f132e22e-d798-427d-8c59-9c2cc7009c18
-        active: true
+        name: fake name
+        description: fake description
+        isActive: true
     Role:
       type: object
       properties:

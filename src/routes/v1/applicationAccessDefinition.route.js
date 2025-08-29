@@ -33,6 +33,7 @@ router
   );
 
 module.exports = router;
+
 /**
  * @swagger
  * tags:
@@ -57,35 +58,43 @@ module.exports = router;
  *             type: object
  *             required:
  *               - applicationId
+ *               - name
  *               - description
- *               - active
+ *               - isActive
  *             properties:
  *               applicationId:
  *                 type: string
- *                 description: Application ID (ObjectId)
+ *                 description: ID of the related Application (MongoDB ObjectId / UUID)
+ *               name:
+ *                 type: string
+ *                 description: Unique name for this access definition
  *               description:
  *                 type: string
- *                 description: Description of the access definition
- *               active:
+ *                 description: Brief description of this access definition
+ *               isActive:
  *                 type: boolean
- *                 description: Active status of the access definition
+ *                 description: Whether this definition is active
  *             example:
  *               applicationId: "f132e22e-d798-427d-8c59-9c2cc7009c18"
- *               description: "Example access definition"
- *               active: true
+ *               name: "AdminAccess"
+ *               description: "Full access for administrators"
+ *               isActive: true
  *     responses:
  *       "201":
- *         description: Created
+ *         description: Application Access Definition successfully created
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ApplicationAccessDefinition'
+ *       "400":
+ *         description: Bad request - Validation error
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
  *         $ref: '#/components/responses/Forbidden'
+ *       "409":
+ *         description: Conflict - Access definition already exists
  */
-
 /**
  * @swagger
  * /application-access-definitions/{applicationAccessDefinitionId}:
@@ -101,10 +110,10 @@ module.exports = router;
  *         required: true
  *         schema:
  *           type: string
- *         description: Application Access Definition ID
+ *         description: Unique identifier of the Application Access Definition
  *     responses:
  *       "200":
- *         description: OK
+ *         description: Application Access Definition retrieved successfully
  *         content:
  *           application/json:
  *             schema:
@@ -128,7 +137,7 @@ module.exports = router;
  *         required: true
  *         schema:
  *           type: string
- *         description: Application Access Definition ID
+ *         description: Unique identifier of the Application Access Definition
  *     requestBody:
  *       required: true
  *       content:
@@ -138,26 +147,37 @@ module.exports = router;
  *             properties:
  *               applicationId:
  *                 type: string
+ *                 description: ID of the related Application (optional when updating)
+ *               name:
+ *                 type: string
+ *                 description: New name for this access definition (must be unique within the application)
  *               description:
  *                 type: string
- *               active:
+ *                 description: Updated description for the access definition
+ *               isActive:
  *                 type: boolean
+ *                 description: Whether the access definition is active
  *             example:
- *               description: "Updated description"
- *               active: false
+ *               name: "ManagerAccess"
+ *               description: "Updated access description"
+ *               isActive: false
  *     responses:
  *       "200":
- *         description: OK
+ *         description: Application Access Definition updated successfully
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ApplicationAccessDefinition'
+ *       "400":
+ *         description: Bad request - Validation error in request body or parameters
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
  *         $ref: '#/components/responses/Forbidden'
  *       "404":
  *         $ref: '#/components/responses/NotFound'
+ *       "409":
+ *         description: Conflict - An access definition with the same name already exists for this application
  *
  *   delete:
  *     summary: Delete an Application Access Definition
@@ -171,10 +191,10 @@ module.exports = router;
  *         required: true
  *         schema:
  *           type: string
- *         description: Application Access Definition ID
+ *         description: Unique identifier of the Application Access Definition
  *     responses:
  *       "204":
- *         description: No content
+ *         description: Application Access Definition deleted successfully (No Content)
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":

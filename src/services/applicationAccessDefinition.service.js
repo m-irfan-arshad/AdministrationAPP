@@ -1,30 +1,49 @@
-const { v4: uuidv4 } = require('uuid');
 const httpStatus = require('http-status');
 const ApiError = require('../utils/ApiError');
-const { applicationAccessDefinitionsCollection } = require('../lib/firestore');
+const { prisma } = require('../client');
+const { applicationService } = require('.');
 
 async function queryApplicationAccessDefinitions(applicationId, filter = {}, options = {}) {
-  let query = applicationAccessDefinitionsCollection.where('applicationId', '==', applicationId);
-
+  let whereFilters = {};
   for (const [key, value] of Object.entries(filter)) {
-    query = query.where(key, '==', value);
+    if (value !== undefined && value !== null) {
+      whereFilters[key] =
+        typeof value === 'string'
+          ? { contains: value, mode: 'insensitive' } // better for text fields
+          : { equals: value };
+    }
+  }
+  if (applicationId) {
+    whereFilters.applicationId = { equals: applicationId };
   }
 
-  if (options.sortBy) {
-    const [field, order] = options.sortBy.split(':');
-    query = query.orderBy(field, order === 'desc' ? 'desc' : 'asc');
-  }
-  const countSnapshot = await query.get();
-  const totalResults = countSnapshot.size;
+  let where = { ...whereFilters };
 
-  // Apply pagination
+  if (options.search) {
+    where = {
+      AND: [
+        whereFilters,
+        {
+          OR: [
+            { name: { contains: options.search, mode: 'insensitive' } },
+            { description: { contains: options.search, mode: 'insensitive' } },
+          ],
+        },
+      ],
+    };
+  }
+
+  const sortBy = options.sortBy || 'createdAt';
+  const sortOrder = options.sortOrder === 'desc' ? 'desc' : 'asc';
+
   const limit = options.limit ? parseInt(options.limit, 10) : 10;
   const page = options.page ? parseInt(options.page, 10) : 1;
-  const offset = (page - 1) * limit;
-  query = query.limit(limit).offset(offset);
 
-  const snapshot = await query.get();
-  const results = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  let results = await prisma.applicationAccessDefinition.findMany({
+    where: Object.keys(where).length ? where : undefined,
+    orderBy: { [sortBy]: sortOrder },
+  });
+  const totalResults = results.length;
 
   return {
     results,
@@ -34,65 +53,82 @@ async function queryApplicationAccessDefinitions(applicationId, filter = {}, opt
   };
 }
 
-async function checkIfApplicationAccessDefinitionExists(applicationId, description) {
-  const snapshot = await applicationAccessDefinitionsCollection
-    .where('applicationId', '==', applicationId)
-    .where('description', '==', description)
-    .limit(1)
-    .get();
-  return !snapshot.empty;
+async function checkIfApplicationAccessDefinitionExists(applicationId, name) {
+  const applicationAccessDefinitions = await prisma.applicationAccessDefinition.findMany({
+    where: {
+      applicationId,
+      name,
+    },
+  });
+  return applicationAccessDefinitions.length > 0;
 }
 
 async function createApplicationAccessDefinition(applicationAccessDefinitionData) {
-  const { applicationId, description } = applicationAccessDefinitionData;
-  const exists = await checkIfApplicationAccessDefinitionExists(applicationId, description);
+  const { applicationId, name } = applicationAccessDefinitionData;
+  const exists = await checkIfApplicationAccessDefinitionExists(applicationId, name);
   if (exists) {
     throw new ApiError(httpStatus.CONFLICT, 'ApplicationAccessDefinition already exists');
   }
-  const newId = uuidv4();
-  const now = new Date();
-  const newApplicationAccessDefinition = { ...applicationAccessDefinitionData, createdAt: now, updatedAt: now };
-  const docRef = applicationAccessDefinitionsCollection.doc(newId);
-  await docRef.set(newApplicationAccessDefinition);
-  const snapshot = await docRef.get();
-  return { id: snapshot.id, ...snapshot.data() };
+  const application = await prisma.application.findUnique({
+    where: { id: applicationId },
+  });
+  if (!application) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Application not found');
+  }
+  const newData = { ...applicationAccessDefinitionData, applicationId: undefined };
+  const applicationAccessDefinition = await prisma.applicationAccessDefinition.create({
+    data: {
+      ...newData,
+      application: {
+        connect: { id: applicationId },
+      },
+    },
+  });
+  return applicationAccessDefinition;
 }
 
 async function getApplicationAccessDefinitionById(applicationAccessDefinitionId) {
-  const applicationAccessDefinitionDoc = await applicationAccessDefinitionsCollection
-    .doc(applicationAccessDefinitionId)
-    .get();
-  if (!applicationAccessDefinitionDoc.exists) {
+  const applicationAccessDefinition = await prisma.applicationAccessDefinition.findUnique({
+    where: { id: applicationAccessDefinitionId },
+  });
+  if (!applicationAccessDefinition) {
     throw new ApiError(httpStatus.NOT_FOUND, 'ApplicationAccessDefinition not found');
   }
-  return { id: applicationAccessDefinitionDoc.id, ...applicationAccessDefinitionDoc.data() };
+  return applicationAccessDefinition;
 }
 
 async function updateApplicationAccessDefinition(applicationAccessDefinitionId, updateData) {
-  const applicationAccessDefinitionRef = applicationAccessDefinitionsCollection.doc(applicationAccessDefinitionId);
-  const applicationAccessDefinitionDoc = await applicationAccessDefinitionRef.get();
-  if (!applicationAccessDefinitionDoc.exists) {
+  const applicationAccessDefinition = await prisma.applicationAccessDefinition.findUnique({
+    where: { id: applicationAccessDefinitionId },
+  });
+  if (!applicationAccessDefinition) {
     throw new ApiError(httpStatus.NOT_FOUND, 'ApplicationAccessDefinition not found');
   }
-  const exists = await checkIfApplicationAccessDefinitionExists(
-    applicationAccessDefinitionDoc.data().applicationId,
-    updateData.description
-  );
+  const exists = await checkIfApplicationAccessDefinitionExists(applicationAccessDefinition.applicationId, updateData.name);
   if (exists) {
     throw new ApiError(httpStatus.CONFLICT, 'ApplicationAccessDefinition already exists');
   }
-  await applicationAccessDefinitionRef.update(updateData);
+  await prisma.applicationAccessDefinition.update({
+    where: { id: applicationAccessDefinitionId },
+    data: {
+      ...updateData,
+      application: updateData.applicationId ? { connect: { id: updateData.applicationId } } : undefined,
+    },
+  });
   return { id: applicationAccessDefinitionId, ...updateData };
 }
 
 async function deleteApplicationAccessDefinition(applicationAccessDefinitionId) {
-  const applicationAccessDefinitionRef = applicationAccessDefinitionsCollection.doc(applicationAccessDefinitionId);
-  const applicationAccessDefinitionDoc = await applicationAccessDefinitionRef.get();
-  if (!applicationAccessDefinitionDoc.exists) {
+  const applicationAccessDefinition = await prisma.applicationAccessDefinition.findUnique({
+    where: { id: applicationAccessDefinitionId },
+  });
+  if (!applicationAccessDefinition) {
     throw new ApiError(httpStatus.NOT_FOUND, 'ApplicationAccessDefinition not found');
   }
-  await applicationAccessDefinitionRef.delete();
-  return { id: applicationAccessDefinitionId };
+  await prisma.applicationAccessDefinition.delete({
+    where: { id: applicationAccessDefinitionId },
+  });
+  return applicationAccessDefinition;
 }
 
 module.exports = {

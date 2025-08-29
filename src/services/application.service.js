@@ -1,30 +1,42 @@
-const { v4: uuidv4 } = require('uuid');
 const httpStatus = require('http-status');
 const ApiError = require('../utils/ApiError');
-const { applicationsCollection } = require('../lib/firestore');
+const { prisma } = require('../client');
 
 async function queryApplications(filter = {}, options = {}) {
-  let query = applicationsCollection;
-
+  let whereFilters = {};
   for (const [key, value] of Object.entries(filter)) {
-    query = query.where(key, '==', value);
+    if (value !== undefined && value !== null) {
+      whereFilters[key] =
+        typeof value === 'string'
+          ? { contains: value, mode: 'insensitive' } // better for text fields
+          : { equals: value };
+    }
   }
 
-  if (options.sortBy) {
-    const [field, order] = options.sortBy.split(':');
-    query = query.orderBy(field, order === 'desc' ? 'desc' : 'asc');
-  }
-  const countSnapshot = await query.get();
-  const totalResults = countSnapshot.size;
+  let where = { ...whereFilters };
 
-  // Apply pagination
+  if (options.search) {
+    where = {
+      AND: [
+        whereFilters,
+        {
+          OR: [{ name: { contains: options.search, mode: 'insensitive' } }],
+        },
+      ],
+    };
+  }
+
+  const sortBy = options.sortBy || 'createdAt';
+  const sortOrder = options.sortOrder === 'desc' ? 'desc' : 'asc';
+
   const limit = options.limit ? parseInt(options.limit, 10) : 10;
   const page = options.page ? parseInt(options.page, 10) : 1;
-  const offset = (page - 1) * limit;
-  query = query.limit(limit).offset(offset);
 
-  const snapshot = await query.get();
-  const results = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  let results = await prisma.application.findMany({
+    where: Object.keys(where).length ? where : undefined,
+    orderBy: { [sortBy]: sortOrder },
+  });
+  const totalResults = results.length;
 
   return {
     results,
@@ -35,8 +47,10 @@ async function queryApplications(filter = {}, options = {}) {
 }
 
 async function checkIfApplicationExists(name) {
-  const snapshot = await applicationsCollection.where('name', '==', name).limit(1).get();
-  return !snapshot.empty;
+  const application = await prisma.application.findUnique({
+    where: { name },
+  });
+  return !!application;
 }
 
 async function createApplication(applicationData) {
@@ -44,45 +58,51 @@ async function createApplication(applicationData) {
   if (exists) {
     throw new ApiError(httpStatus.CONFLICT, 'Application already exists');
   }
-  const newId = uuidv4();
-  const now = new Date();
-  const newApplication = { ...applicationData, createdAt: now, updatedAt: now };
-  const docRef = applicationsCollection.doc(newId);
-  await docRef.set(newApplication);
-  const snapshot = await docRef.get();
-  return { id: snapshot.id, ...snapshot.data() };
+  const application = await prisma.application.create({
+    data: applicationData,
+  });
+  return application;
 }
 
 async function getApplicationById(applicationId) {
-  const applicationDoc = await applicationsCollection.doc(applicationId).get();
-  if (!applicationDoc.exists) {
+  const application = await prisma.application.findUnique({
+    where: { id: applicationId },
+  });
+  if (!application) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Application not found');
   }
-  return { id: applicationDoc.id, ...applicationDoc.data() };
+  return application;
 }
 
 async function updateApplication(applicationId, updateData) {
-  const applicationRef = applicationsCollection.doc(applicationId);
-  const applicationDoc = await applicationRef.get();
-  if (!applicationDoc.exists) {
+  const application = await prisma.application.findUnique({
+    where: { id: applicationId },
+  });
+  if (!application) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Application not found');
   }
   const exists = await checkIfApplicationExists(updateData.name);
   if (exists) {
     throw new ApiError(httpStatus.CONFLICT, 'Application already exists');
   }
-  await applicationRef.update(updateData);
+  await prisma.application.update({
+    where: { id: applicationId },
+    data: updateData,
+  });
   return { id: applicationId, ...updateData };
 }
 
 async function deleteApplication(applicationId) {
-  const applicationRef = applicationsCollection.doc(applicationId);
-  const applicationDoc = await applicationRef.get();
-  if (!applicationDoc.exists) {
+  const application = await prisma.application.findUnique({
+    where: { id: applicationId },
+  });
+  if (!application) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Application not found');
   }
-  await applicationRef.delete();
-  return { id: applicationId };
+  await prisma.application.delete({
+    where: { id: applicationId },
+  });
+  return application;
 }
 
 module.exports = {
@@ -90,5 +110,5 @@ module.exports = {
   createApplication,
   getApplicationById,
   updateApplication,
-  deleteApplication,
+  deleteApplication,checkIfApplicationExists
 };

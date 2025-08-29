@@ -5,16 +5,13 @@ const catchAsync = require('../utils/catchAsync');
 const { applicationAccessDefinitionService } = require('../services');
 
 const createApplicationAccessDefinition = catchAsync(async (req, res) => {
-  const applicationAccessDefinition = await applicationAccessDefinitionService.createApplicationAccessDefinition({
-    ...req.body,
-    updateByUserId: req.user.id,
-  });
+  const applicationAccessDefinition = await applicationAccessDefinitionService.createApplicationAccessDefinition(req.body);
   res.status(httpStatus.CREATED).send(applicationAccessDefinition);
 });
 
 const getApplicationAccessDefinitions = catchAsync(async (req, res) => {
-  const filter = pick(req.query, ['description', 'active']);
-  const options = pick(req.query, ['sortBy', 'limit', 'page']);
+  const filter = pick(req.query, ['name', 'isActive']);
+  const options = pick(req.query, ['search', 'sortBy', 'limit', 'page']);
   const result = await applicationAccessDefinitionService.queryApplicationAccessDefinitions(
     req.params.applicationId,
     filter,
@@ -36,10 +33,7 @@ const getApplicationAccessDefinition = catchAsync(async (req, res) => {
 const updateApplicationAccessDefinition = catchAsync(async (req, res) => {
   const applicationAccessDefinition = await applicationAccessDefinitionService.updateApplicationAccessDefinition(
     req.params.applicationAccessDefinitionId,
-    {
-      ...req.body,
-      updateByUserId: req.user.id,
-    }
+    req.body
   );
   res.send(applicationAccessDefinition);
 });

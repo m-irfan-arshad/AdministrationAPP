@@ -4,8 +4,9 @@ const { objectId } = require('./custom.validation');
 const createApplicationAccessDefinition = {
   body: Joi.object().keys({
     applicationId: Joi.string().custom(objectId).required(),
+    name: Joi.string().required(),
     description: Joi.string().required(),
-    active: Joi.boolean().required(),
+    isActive: Joi.boolean().required(),
   }),
 };
 
@@ -14,8 +15,11 @@ const getApplicationAccessDefinitions = {
     applicationId: Joi.string().custom(objectId).required(),
   }),
   query: Joi.object().keys({
-    active: Joi.boolean(),
-    sortBy: Joi.string(),
+    name: Joi.string(),
+    isActive: Joi.boolean(),
+    search: Joi.string(),
+    sortBy: Joi.string().valid('name', 'isActive'),
+    sortOrder: Joi.string().valid('asc', 'desc'),
     limit: Joi.number().integer(),
     page: Joi.number().integer(),
   }),
@@ -34,8 +38,9 @@ const updateApplicationAccessDefinition = {
   body: Joi.object()
     .keys({
       applicationId: Joi.string().custom(objectId),
+      name: Joi.string(),
       description: Joi.string(),
-      active: Joi.boolean(),
+      isActive: Joi.boolean(),
     })
     .min(1),
 };
