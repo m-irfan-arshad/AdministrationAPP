@@ -6,16 +6,18 @@ const locationController = require('../../controllers/location.controller');
 const { get } = require('./auth.route');
 
 const router = express.Router();
-router
-    .route('/location/:tenant_id')
-    .post(auth('superAdmin'), validate(locationValidation.createLocation), locationController.createLocation)
-    .get(auth('superAdmin'), validate(locationValidation.getLocation), locationController.getLocationsByFilter);
+
+router.route('/').get(auth('superAdmin'), validate(locationValidation.getLocation), locationController.getLocationsByFilter);
 
 router
-    .route('/locations/:locationId')
-    .get(auth('superAdmin'), validate(locationValidation.getLocation), locationController.getLocationById)
-    .put(auth('superAdmin'), validate(locationValidation.updateLocation), locationController.updateLocation)
-    .delete(auth('superAdmin'), validate(locationValidation.deleteLocation), locationController.deleteLocation);
+  .route('/:tenant_id')
+  .post(auth('superAdmin'), validate(locationValidation.createLocation), locationController.createLocation);
+
+router
+  .route('/:locationId')
+  .get(auth('superAdmin'), validate(locationValidation.getLocation), locationController.getLocationById)
+  .put(auth('superAdmin'), validate(locationValidation.updateLocation), locationController.updateLocation)
+  .delete(auth('superAdmin'), validate(locationValidation.deleteLocation), locationController.deleteLocation);
 
 module.exports = router;
 
@@ -129,7 +131,7 @@ module.exports = router;
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
  *         $ref: '#/components/responses/Forbidden'
- *  
+ *
  * /locations/{locationId}:
  *   get:
  *     summary: Get a location by ID
