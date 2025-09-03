@@ -4,71 +4,49 @@ const ApiError = require('../utils/ApiError');
 const catchAsync = require('../utils/catchAsync');
 const { locationService } = require('../services');
 
-exports.getAllLocations = catchAsync(async (req, res) => {
-  try {
-    const locations = await locationService.getAllLocations();
-    res.status(httpStatus.OK).json(locations);
-  } catch (error) {
-    res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message: error.message });
-  }
+const createLocation = catchAsync(async (req, res) => {
+  const location = await locationService.createLocation({
+    ...req.body,
+    tenantId: req.params.tenant_id,
+    createdBy: {
+      connect: { id: req.user.id },
+    },
+  });
+  res.status(httpStatus.CREATED).send(location);
 });
 
-exports.getLocationById = async (req, res) => {
-  try {
-    const location = await locationService.getLocationById(req.params.id);
-    if (!location) {
-      return res.status(httpStatus.NOT_FOUND).json({ message: 'Location not found' });
-    }
-    res.status(httpStatus.OK).json(location);
-  } catch (error) {
-    res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message: error.message });
-  }
-};
-exports.getLocationsByFilter = async (req, res) => {
-  try {
-    const filter = {};
-    if (req.params.tenant_id) {
-      filter.tenant_id = req.params.tenant_id;
-    }
-    if (req.params.type) {
-      filter.type = req.params.type;
-    }
-    const locations = await locationService.getLocationsByFilter(filter.tenant_id, filter.type);
-    res.status(httpStatus.OK).json(locations);
-  } catch (error) {
-    res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message: error.message });
-  }
-};
+const getLocations = catchAsync(async (req, res) => {
+  const filter = pick(req.query, ['tenantId', 'locationType', 'isActive']);
+  const options = pick(req.query, ['search', 'sortBy', 'limit', 'page']);
 
-exports.createLocation = async (req, res) => {
-  try {
-    const newLocation = await locationService.createLocation(req.params.tenant_id, req.body);
-    res.status(httpStatus.CREATED).json(newLocation);
-  } catch (error) {
-    res.status(httpStatus.BAD_REQUEST).json({ message: error.message });
+  // Handle tenant_id from query params
+  if (req.query.tenant_id) {
+    filter.tenantId = req.query.tenant_id;
   }
-};
 
-exports.updateLocation = async (req, res) => {
-  try {
-    const updatedLocation = await locationService.updateLocation(req.params.id, req.body);
-    if (!updatedLocation) {
-      throw new ApiError(httpStatus.NOT_FOUND, 'Location not found');
-    }
-    res.status(httpStatus.OK).json(updatedLocation);
-  } catch (error) {
-    res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message: error.message });
-  }
-};
+  const result = await locationService.queryLocations(filter, options);
+  res.send(result);
+});
 
-exports.deleteLocation = async (req, res) => {
-  try {
-    const deleted = await locationService.deleteLocation(req.params.id);
-    if (!deleted) {
-      return res.status(httpStatus.NOT_FOUND).json({ message: 'Location not found' });
-    }
-    res.status(204).send();
-  } catch (error) {
-    res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message: error.message });
-  }
+const getLocation = catchAsync(async (req, res) => {
+  const location = await locationService.getLocationById(req.params.locationId);
+  res.send(location);
+});
+
+const updateLocation = catchAsync(async (req, res) => {
+  const location = await locationService.updateLocation(req.params.locationId, req.body);
+  res.send(location);
+});
+
+const deleteLocation = catchAsync(async (req, res) => {
+  await locationService.deleteLocation(req.params.locationId);
+  res.status(httpStatus.NO_CONTENT).send();
+});
+
+module.exports = {
+  createLocation,
+  getLocations,
+  getLocation,
+  updateLocation,
+  deleteLocation,
 };

@@ -7,7 +7,7 @@ const { get } = require('./auth.route');
 
 const router = express.Router();
 
-router.route('/').get(auth('superAdmin'), validate(locationValidation.getLocation), locationController.getLocationsByFilter);
+router.route('/').get(auth('superAdmin'), validate(locationValidation.getLocation), locationController.getLocations);
 
 router
   .route('/:tenant_id')
@@ -15,7 +15,7 @@ router
 
 router
   .route('/:locationId')
-  .get(auth('superAdmin'), validate(locationValidation.getLocation), locationController.getLocationById)
+  .get(auth('superAdmin'), validate(locationValidation.getLocation), locationController.getLocation)
   .put(auth('superAdmin'), validate(locationValidation.updateLocation), locationController.updateLocation)
   .delete(auth('superAdmin'), validate(locationValidation.deleteLocation), locationController.deleteLocation);
 
