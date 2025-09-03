@@ -68,15 +68,7 @@ async function createRole(roleData) {
   }
 
   const role = await prisma.role.create({
-    data: {
-      name: roleData.name,
-      roleType: roleData.roleType || 'INTERNAL',
-      applicationAccessDefinitions: roleData.defaultApplicationAccessDefinition
-        ? {
-            connect: [{ id: roleData.defaultApplicationAccessDefinition }],
-          }
-        : undefined,
-    },
+    data: roleData,
     include: {
       applicationAccessDefinitions: true,
     },
@@ -100,15 +92,18 @@ async function getRoleById(roleId) {
   return role;
 }
 
-async function updateRole(roleId, updateData) {
+async function checkIfRoleExists(id) {
   const role = await prisma.role.findUnique({
-    where: { id: roleId },
+    where: { id },
   });
+  return !!role;
+}
 
-  if (!role) {
+async function updateRole(roleId, updateData) {
+  const exists = await checkIfRoleExists(roleId);
+  if (!exists) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Role not found');
   }
-
   if (updateData.name) {
     const nameExists = await checkIfRoleNameExists(updateData.name);
     if (nameExists) {
@@ -118,15 +113,7 @@ async function updateRole(roleId, updateData) {
 
   const updatedRole = await prisma.role.update({
     where: { id: roleId },
-    data: {
-      name: updateData.name,
-      roleType: updateData.roleType,
-      applicationAccessDefinitions: updateData.defaultApplicationAccessDefinition
-        ? {
-            set: [{ id: updateData.defaultApplicationAccessDefinition }],
-          }
-        : undefined,
-    },
+    data: updateData,
     include: {
       applicationAccessDefinitions: true,
     },
@@ -136,11 +123,8 @@ async function updateRole(roleId, updateData) {
 }
 
 async function deleteRole(roleId) {
-  const role = await prisma.role.findUnique({
-    where: { id: roleId },
-  });
-
-  if (!role) {
+  const exists = await checkIfRoleExists(roleId);
+  if (!exists) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Role not found');
   }
 
