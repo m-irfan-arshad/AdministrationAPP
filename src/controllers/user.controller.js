@@ -34,16 +34,10 @@ const deleteUser = catchAsync(async (req, res) => {
   res.status(httpStatus.NO_CONTENT).send();
 });
 
-const setPassword = catchAsync(async (req, res) => {
-  const user = await userService.setPassword(req.params.userId, req.body.password);
-  res.send(user);
-});
-
 module.exports = {
   createUser,
   getUsers,
   getUser,
   updateUser,
   deleteUser,
-  setPassword,
 };

@@ -22,7 +22,7 @@ const getUsers = {
     role: Joi.string(),
     isActive: Joi.boolean(),
     search: Joi.string(),
-    sortBy: Joi.string().valid('name', 'email', 'role', 'isActive'),
+    sortBy: Joi.string().valid('firstName', 'email', 'role', 'isActive'),
     sortOrder: Joi.string().valid('asc', 'desc'),
     limit: Joi.number().integer(),
     page: Joi.number().integer(),
@@ -61,20 +61,10 @@ const deleteUser = {
   }),
 };
 
-const setPassword = {
-  params: Joi.object().keys({
-    userId: Joi.string().custom(objectId),
-  }),
-  body: Joi.object().keys({
-    password: Joi.string().required().custom(password),
-  }),
-};
-
 module.exports = {
   createUser,
   getUsers,
   getUser,
   updateUser,
   deleteUser,
-  setPassword,
 };
