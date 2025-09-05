@@ -17,25 +17,21 @@ router
   .patch(auth('superAdmin'), validate(userValidation.updateUser), userController.updateUser)
   .delete(auth('superAdmin'), validate(userValidation.deleteUser), userController.deleteUser);
 
-router
-  .route('/:userId/setPassword')
-  .patch(auth('superAdmin'), validate(userValidation.setPassword), userController.setPassword);
-
 module.exports = router;
 
 /**
  * @swagger
  * tags:
  *   name: Users
- *   description: User management and retrieval
+ *   description: User management and administration
  */
 
 /**
  * @swagger
  * /users:
  *   post:
- *     summary: Create a user
- *     description: Only admins can create users.
+ *     summary: Create a new user
+ *     description: Only super admins can create users.
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
@@ -68,7 +64,6 @@ module.exports = router;
  *                 type: string
  *                 format: email
  *                 maxLength: 150
- *                 description: must be unique
  *               role:
  *                 type: string
  *                 enum: [user, admin]
@@ -78,50 +73,30 @@ module.exports = router;
  *                 type: array
  *                 items:
  *                   type: string
- *                   description: ObjectId reference
+ *                   description: ObjectId
  *               locations:
  *                 type: array
  *                 items:
  *                   type: string
- *                   description: ObjectId reference
  *               roles:
  *                 type: array
  *                 items:
  *                   type: string
- *                   description: ObjectId reference
  *               applicationAccessDefinitions:
  *                 type: array
  *                 items:
  *                   type: string
- *                   description: ObjectId reference
- *             example:
- *               firstName: John
- *               middleName: Doe
- *               lastName: Smith
- *               email: john.doe@example.com
- *               role: user
- *               isActive: true
- *               tenants: ["f132e22e-d798-427d-8c59-9c2cc7009c18"]
- *               locations: []
- *               roles: []
- *               applicationAccessDefinitions: []
  *     responses:
- *       "201":
- *         description: Created
- *         content:
- *           application/json:
- *             schema:
- *                $ref: '#/components/schemas/User'
- *       "400":
- *         $ref: '#/components/responses/DuplicateEmail'
- *       "401":
- *         $ref: '#/components/responses/Unauthorized'
- *       "403":
- *         $ref: '#/components/responses/Forbidden'
+ *       201:
+ *         description: User created successfully
+ *       400:
+ *         description: Validation error
+ *       401:
+ *         description: Unauthorized
  *
  *   get:
- *     summary: Get all users
- *     description: Only admins can retrieve users.
+ *     summary: Get a list of users
+ *     description: Only super admins can view users.
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
@@ -130,80 +105,48 @@ module.exports = router;
  *         name: name
  *         schema:
  *           type: string
- *         description: Filter by user name (matches first, middle, or last name)
  *       - in: query
  *         name: role
  *         schema:
  *           type: string
- *         description: User role
  *       - in: query
  *         name: isActive
  *         schema:
  *           type: boolean
- *         description: Filter by active status
  *       - in: query
  *         name: search
  *         schema:
  *           type: string
- *         description: Search term (applies to name or email)
  *       - in: query
  *         name: sortBy
  *         schema:
  *           type: string
  *           enum: [name, email, role, isActive]
- *         description: Field to sort by
  *       - in: query
  *         name: sortOrder
  *         schema:
  *           type: string
  *           enum: [asc, desc]
- *         description: Sort order
  *       - in: query
  *         name: limit
  *         schema:
  *           type: integer
- *           minimum: 1
- *         default: 10
- *         description: Max number of users
  *       - in: query
  *         name: page
  *         schema:
  *           type: integer
- *           minimum: 1
- *           default: 1
- *         description: Page number
  *     responses:
- *       "200":
- *         description: OK
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 results:
- *                   type: array
- *                   items:
- *                     $ref: '#/components/schemas/User'
- *                 page:
- *                   type: integer
- *                 limit:
- *                   type: integer
- *                 totalPages:
- *                   type: integer
- *                 totalResults:
- *                   type: integer
- *       "401":
- *         $ref: '#/components/responses/Unauthorized'
- *       "403":
- *         $ref: '#/components/responses/Forbidden'
+ *       200:
+ *         description: List of users
+ *       401:
+ *         description: Unauthorized
  */
 
 /**
  * @swagger
  * /users/{userId}:
- *   patch:
- *     summary: Update a user
- *     description: Only admins can update other users. Must include at least one field.
+ *   get:
+ *     summary: Get user by ID
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
@@ -213,7 +156,24 @@ module.exports = router;
  *         required: true
  *         schema:
  *           type: string
- *         description: User ID
+ *           description: MongoDB ObjectId
+ *     responses:
+ *       200:
+ *         description: User retrieved
+ *       404:
+ *         description: User not found
+ *
+ *   patch:
+ *     summary: Update a user by ID
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema:
+ *           type: string
  *     requestBody:
  *       required: true
  *       content:
@@ -251,24 +211,26 @@ module.exports = router;
  *                 type: array
  *                 items:
  *                   type: string
- *             description: At least one field must be provided
- *             example:
- *               firstName: Jane
- *               lastName: Doe
- *               isActive: false
  *     responses:
- *       "200":
- *         description: OK
- *         content:
- *           application/json:
- *             schema:
- *                $ref: '#/components/schemas/User'
- *       "400":
- *         $ref: '#/components/responses/DuplicateEmail'
- *       "401":
- *         $ref: '#/components/responses/Unauthorized'
- *       "403":
- *         $ref: '#/components/responses/Forbidden'
- *       "404":
- *         $ref: '#/components/responses/NotFound'
+ *       200:
+ *         description: User updated
+ *       400:
+ *         description: Validation error
+ *
+ *   delete:
+ *     summary: Delete a user by ID
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: User deleted
+ *       404:
+ *         description: User not found
  */
