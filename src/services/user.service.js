@@ -2,6 +2,7 @@ const httpStatus = require('http-status');
 const bcrypt = require('bcryptjs');
 const ApiError = require('../utils/ApiError');
 const { prisma } = require('../client');
+const admin = require('firebase-admin');
 
 async function isEmailTaken(email) {
   const user = await prisma.user.findUnique({
@@ -10,21 +11,133 @@ async function isEmailTaken(email) {
   return !!user;
 }
 
+async function validateUserBodyRelations(userBody) {
+  if (userBody.tenants && userBody.tenants.length > 0) {
+    const existingTenants = await prisma.tenant.findMany({
+      where: {
+        id: {
+          in: userBody.tenants,
+        },
+        isActive: true,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    const existingTenantIds = existingTenants.map((tenant) => tenant.id);
+    const invalidTenantIds = userBody.tenants.filter((id) => !existingTenantIds.includes(id));
+
+    if (invalidTenantIds.length > 0) {
+      throw new ApiError(httpStatus.BAD_REQUEST, `Invalid tenant IDs: ${invalidTenantIds.join(', ')}`);
+    }
+    userBody.tenants = {
+      set: existingTenantIds.map((id) => ({ id })),
+    };
+  }
+  if (userBody.locations && userBody.locations.length > 0) {
+    const existingLocations = await prisma.location.findMany({
+      where: {
+        id: {
+          in: userBody.locations,
+        },
+        isActive: true,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    const existingLocationIds = existingLocations.map((location) => location.id);
+    const invalidLocationIds = userBody.locations.filter((id) => !existingLocationIds.includes(id));
+
+    if (invalidLocationIds.length > 0) {
+      throw new ApiError(httpStatus.BAD_REQUEST, `Invalid location IDs: ${invalidLocationIds.join(', ')}`);
+    }
+    userBody.locations = {
+      set: existingLocationIds.map((id) => ({ id })),
+    };
+  }
+  if (userBody.roles && userBody.roles.length > 0) {
+    const existingRoles = await prisma.role.findMany({
+      where: {
+        id: {
+          in: userBody.roles,
+        },
+        isActive: true,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    const existingRoleIds = existingRoles.map((role) => role.id);
+    const invalidRoleIds = userBody.roles.filter((id) => !existingRoleIds.includes(id));
+
+    if (invalidRoleIds.length > 0) {
+      throw new ApiError(httpStatus.BAD_REQUEST, `Invalid role IDs: ${invalidRoleIds.join(', ')}`);
+    }
+    userBody.roles = {
+      set: existingRoleIds.map((id) => ({ id })),
+    };
+  }
+  if (userBody.applicationAccessDefinitions && userBody.applicationAccessDefinitions.length > 0) {
+    const existingApplicationAccessDefinitions = await prisma.applicationAccessDefinition.findMany({
+      where: {
+        id: {
+          in: userBody.applicationAccessDefinitions,
+        },
+        isActive: true,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    const existingApplicationAccessDefinitionIds = existingApplicationAccessDefinitions.map((definition) => definition.id);
+    const invalidApplicationAccessDefinitionIds = userBody.applicationAccessDefinitions.filter(
+      (id) => !existingApplicationAccessDefinitionIds.includes(id)
+    );
+
+    if (invalidApplicationAccessDefinitionIds.length > 0) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        `Invalid application access definition IDs: ${invalidApplicationAccessDefinitionIds.join(', ')}`
+      );
+    }
+    userBody.applicationAccessDefinitions = {
+      set: existingApplicationAccessDefinitionIds.map((id) => ({ id })),
+    };
+  }
+  return userBody;
+}
+
 const createUser = async (userBody) => {
   if (await isEmailTaken(userBody.email)) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
   }
 
-  userBody.password = await bcrypt.hash(userBody.password, 8);
-  const newUser = {
-    ...userBody,
-  };
+  const updatedUserBody = await validateUserBodyRelations(userBody);
 
-  const createdUser = await prisma.user.create({
-    data: newUser,
+  const userRecord = await admin.auth().createUser({
+    email: updatedUserBody.email,
+    emailVerified: true,
+    disabled: false,
   });
 
-  return { ...createdUser, password: undefined };
+  const createdUser = await prisma.user.create({
+    data: {
+      ...updatedUserBody,
+      firebaseUid: userRecord.uid,
+    },
+  });
+
+  // send email for setting password
+
+  await admin.auth().generateEmailVerificationLink(userBody.email);
+  await admin.auth().sendEmailVerification(userRecord.uid);
+
+  return { ...createdUser };
 };
 
 async function queryUsers(filter = {}, options = {}) {
@@ -75,14 +188,22 @@ async function queryUsers(filter = {}, options = {}) {
   };
 }
 
-async function getUserById(id) {
+async function getUserById(id, includeRelations = false) {
   const user = await prisma.user.findUnique({
     where: { id },
+    include: includeRelations
+      ? {
+          roles: true,
+          applicationAccessDefinitions: true,
+          tenants: true,
+          locations: true,
+        }
+      : undefined,
   });
   if (!user) {
     return null;
   }
-  return { ...user, password: undefined };
+  return user;
 }
 
 async function getUserByEmail(email) {
@@ -92,7 +213,7 @@ async function getUserByEmail(email) {
   if (!user) {
     return null;
   }
-  return { ...user, password: undefined };
+  return user;
 }
 
 async function updateUserById(userId, updateBody) {
@@ -105,10 +226,12 @@ async function updateUserById(userId, updateBody) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
   }
 
+  const updatedUserBody = await validateUserBodyRelations(userBody);
+
   const updatedUser = await prisma.user.update({
     where: { id: userId },
     data: {
-      ...updateBody,
+      ...updatedUserBody,
     },
   });
 

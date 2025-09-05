@@ -35,7 +35,7 @@ module.exports = router;
  * /users:
  *   post:
  *     summary: Create a user
- *     description: Only admins can create other users.
+ *     description: Only admins can create users.
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
@@ -46,34 +46,65 @@ module.exports = router;
  *           schema:
  *             type: object
  *             required:
- *               - name
+ *               - firstName
+ *               - lastName
  *               - email
- *               - password
  *               - role
  *               - isActive
  *             properties:
- *               name:
+ *               firstName:
  *                 type: string
+ *                 minLength: 3
+ *                 maxLength: 150
+ *               middleName:
+ *                 type: string
+ *                 minLength: 3
+ *                 maxLength: 150
+ *               lastName:
+ *                 type: string
+ *                 minLength: 3
+ *                 maxLength: 150
  *               email:
  *                 type: string
  *                 format: email
+ *                 maxLength: 150
  *                 description: must be unique
- *               password:
- *                 type: string
- *                 format: password
- *                 minLength: 8
- *                 description: At least one number and one letter
  *               role:
- *                  type: string
- *                  enum: [user, admin]
+ *                 type: string
+ *                 enum: [user, admin]
  *               isActive:
  *                 type: boolean
+ *               tenants:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                   description: ObjectId reference
+ *               locations:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                   description: ObjectId reference
+ *               roles:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                   description: ObjectId reference
+ *               applicationAccessDefinitions:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                   description: ObjectId reference
  *             example:
- *               name: fake name
- *               email: fake@example.com
- *               password: password1
+ *               firstName: John
+ *               middleName: Doe
+ *               lastName: Smith
+ *               email: john.doe@example.com
  *               role: user
  *               isActive: true
+ *               tenants: ["f132e22e-d798-427d-8c59-9c2cc7009c18"]
+ *               locations: []
+ *               roles: []
+ *               applicationAccessDefinitions: []
  *     responses:
  *       "201":
  *         description: Created
@@ -90,7 +121,7 @@ module.exports = router;
  *
  *   get:
  *     summary: Get all users
- *     description: Only admins can retrieve all users.
+ *     description: Only admins can retrieve users.
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
@@ -99,7 +130,7 @@ module.exports = router;
  *         name: name
  *         schema:
  *           type: string
- *         description: User name
+ *         description: Filter by user name (matches first, middle, or last name)
  *       - in: query
  *         name: role
  *         schema:
@@ -109,7 +140,7 @@ module.exports = router;
  *         name: isActive
  *         schema:
  *           type: boolean
- *         description: Filter users by active status
+ *         description: Filter by active status
  *       - in: query
  *         name: search
  *         schema:
@@ -133,7 +164,7 @@ module.exports = router;
  *           type: integer
  *           minimum: 1
  *         default: 10
- *         description: Maximum number of users
+ *         description: Max number of users
  *       - in: query
  *         name: page
  *         schema:
@@ -155,16 +186,12 @@ module.exports = router;
  *                     $ref: '#/components/schemas/User'
  *                 page:
  *                   type: integer
- *                   example: 1
  *                 limit:
  *                   type: integer
- *                   example: 10
  *                 totalPages:
  *                   type: integer
- *                   example: 1
  *                 totalResults:
  *                   type: integer
- *                   example: 1
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":
@@ -174,36 +201,9 @@ module.exports = router;
 /**
  * @swagger
  * /users/{userId}:
- *   get:
- *     summary: Get a user
- *     description: Logged in users can fetch only their own user information. Only admins can fetch other users.
- *     tags: [Users]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: userId
- *         required: true
- *         schema:
- *           type: string
- *         description: User id
- *     responses:
- *       "200":
- *         description: OK
- *         content:
- *           application/json:
- *             schema:
- *                $ref: '#/components/schemas/User'
- *       "401":
- *         $ref: '#/components/responses/Unauthorized'
- *       "403":
- *         $ref: '#/components/responses/Forbidden'
- *       "404":
- *         $ref: '#/components/responses/NotFound'
- *
  *   patch:
  *     summary: Update a user
- *     description: Logged in users can only update their own information. Only admins can update other users.
+ *     description: Only admins can update other users. Must include at least one field.
  *     tags: [Users]
  *     security:
  *       - bearerAuth: []
@@ -213,7 +213,7 @@ module.exports = router;
  *         required: true
  *         schema:
  *           type: string
- *         description: User id
+ *         description: User ID
  *     requestBody:
  *       required: true
  *       content:
@@ -221,23 +221,41 @@ module.exports = router;
  *           schema:
  *             type: object
  *             properties:
- *               name:
+ *               firstName:
+ *                 type: string
+ *               middleName:
+ *                 type: string
+ *               lastName:
  *                 type: string
  *               email:
  *                 type: string
  *                 format: email
- *                 description: must be unique
  *               role:
  *                 type: string
  *                 enum: [user, admin]
  *               isActive:
  *                 type: boolean
+ *               tenants:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               locations:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               roles:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               applicationAccessDefinitions:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *             description: At least one field must be provided
  *             example:
- *               name: updated name
- *               email: updated@example.com
- *               role: admin
+ *               firstName: Jane
+ *               lastName: Doe
  *               isActive: false
- *             description: Must include at least one field to update
  *     responses:
  *       "200":
  *         description: OK
@@ -247,72 +265,6 @@ module.exports = router;
  *                $ref: '#/components/schemas/User'
  *       "400":
  *         $ref: '#/components/responses/DuplicateEmail'
- *       "401":
- *         $ref: '#/components/responses/Unauthorized'
- *       "403":
- *         $ref: '#/components/responses/Forbidden'
- *       "404":
- *         $ref: '#/components/responses/NotFound'
- *
- *   delete:
- *     summary: Delete a user
- *     description: Logged in users can delete only themselves. Only admins can delete other users.
- *     tags: [Users]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: userId
- *         required: true
- *         schema:
- *           type: string
- *         description: User id
- *     responses:
- *       "204":
- *         description: No content
- *       "401":
- *         $ref: '#/components/responses/Unauthorized'
- *       "403":
- *         $ref: '#/components/responses/Forbidden'
- *       "404":
- *         $ref: '#/components/responses/NotFound'
- */
-
-/**
- * @swagger
- * /users/{userId}/setPassword:
- *   patch:
- *     summary: Set or reset a user's password
- *     description: Only admins can set or reset a user's password.
- *     tags: [Users]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: userId
- *         required: true
- *         schema:
- *           type: string
- *         description: User id
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - password
- *             properties:
- *               password:
- *                 type: string
- *                 format: password
- *                 minLength: 8
- *                 description: At least one number and one letter
- *             example:
- *               password: NewPass123
- *     responses:
- *       "200":
- *         description: Password updated successfully
  *       "401":
  *         $ref: '#/components/responses/Unauthorized'
  *       "403":

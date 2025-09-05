@@ -1,13 +1,18 @@
 const Joi = require('joi');
-const { password, objectId } = require('./custom.validation');
+const { password, objectId, name } = require('./custom.validation');
 
 const createUser = {
   body: Joi.object().keys({
-    name: Joi.string().required(),
-    email: Joi.string().required().email(),
-    password: Joi.string().required().custom(password),
+    firstName: Joi.string().required().min(3).max(150).custom(name).trim(),
+    middleName: Joi.string().min(3).max(150).custom(name).trim(),
+    lastName: Joi.string().required().min(3).max(150).custom(name).trim(),
+    email: Joi.string().required().email().max(150).trim(),
     role: Joi.string().required().valid('user', 'admin'),
     isActive: Joi.boolean().required(),
+    tenants: Joi.array().items(Joi.string().custom(objectId)),
+    locations: Joi.array().items(Joi.string().custom(objectId)),
+    roles: Joi.array().items(Joi.string().custom(objectId)),
+    applicationAccessDefinitions: Joi.array().items(Joi.string().custom(objectId)),
   }),
 };
 
@@ -36,10 +41,16 @@ const updateUser = {
   }),
   body: Joi.object()
     .keys({
-      name: Joi.string(),
-      email: Joi.string().email(),
+      firstName: Joi.string().min(3).max(150).trim(),
+      middleName: Joi.string().min(3).max(150).trim(),
+      lastName: Joi.string().min(3).max(150).trim(),
+      email: Joi.string().email().max(150).trim(),
       role: Joi.string().valid('user', 'admin'),
       isActive: Joi.boolean(),
+      tenants: Joi.array().items(Joi.string().custom(objectId)),
+      locations: Joi.array().items(Joi.string().custom(objectId)),
+      roles: Joi.array().items(Joi.string().custom(objectId)),
+      applicationAccessDefinitions: Joi.array().items(Joi.string().custom(objectId)),
     })
     .min(1),
 };
