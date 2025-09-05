@@ -8,9 +8,9 @@ const createLocation = catchAsync(async (req, res) => {
   const location = await locationService.createLocation({
     ...req.body,
     tenantId: req.params.tenant_id,
-    createdBy: {
-      connect: { id: req.user.id },
-    },
+    // createdBy: {
+    //   connect: { id: req.user.id },
+    // },
   });
   res.status(httpStatus.CREATED).send(location);
 });

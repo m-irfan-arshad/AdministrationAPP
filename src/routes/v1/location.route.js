@@ -1,9 +1,9 @@
 const express = require('express');
 const auth = require('../../middlewares/auth');
 const validate = require('../../middlewares/validate');
-const locationValidation = require('../../validations/location.validation');
-const locationController = require('../../controllers/location.controller');
+const {locationController} = require('../../controllers');
 const { get } = require('./auth.route');
+const { locationValidation } = require('../../validations');
 
 const router = express.Router();
 
@@ -11,13 +11,13 @@ router.route('/').get(auth('superAdmin'), validate(locationValidation.getLocatio
 
 router
   .route('/:tenant_id')
-  .post(auth('superAdmin'), validate(locationValidation.createLocation), locationController.createLocation);
+  .post(validate(locationValidation.createLocation), locationController.createLocation);
 
 router
   .route('/:locationId')
-  .get(auth('superAdmin'), validate(locationValidation.getLocation), locationController.getLocation)
-  .put(auth('superAdmin'), validate(locationValidation.updateLocation), locationController.updateLocation)
-  .delete(auth('superAdmin'), validate(locationValidation.deleteLocation), locationController.deleteLocation);
+  .get(validate(locationValidation.getLocation), locationController.getLocation)
+  .put(validate(locationValidation.updateLocation), locationController.updateLocation)
+  .delete(validate(locationValidation.deleteLocation), locationController.deleteLocation);
 
 module.exports = router;
 
@@ -78,7 +78,7 @@ module.exports = router;
  */
 /**
  * @swagger
- * /location/{tenantId}:
+ * /{tenantId}:
  *   post:
  *     summary: Create a new location for a tenant
  *     tags: [Locations]
@@ -132,7 +132,7 @@ module.exports = router;
  *       "403":
  *         $ref: '#/components/responses/Forbidden'
  *
- * /locations/{locationId}:
+ * /{locationId}:
  *   get:
  *     summary: Get a location by ID
  *     tags: [Locations]

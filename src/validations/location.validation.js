@@ -8,7 +8,7 @@ const createLocation = {
         address: Joi.string().required(),
         zip: Joi.string().required(),
         state: Joi.string().required(),
-        active: Joi.boolean().default(true),
+        isActive: Joi.boolean().default(true),
         updatedBy: Joi.string().custom(objectId)
     })
 };
