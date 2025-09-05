@@ -7,10 +7,10 @@ const { locationService } = require('../services');
 const createLocation = catchAsync(async (req, res) => {
   const location = await locationService.createLocation({
     ...req.body,
-    tenantId: req.params.tenant_id,
-    // createdBy: {
-    //   connect: { id: req.user.id },
-    // },
+    tenantId: req.params.tenantId,
+    createdBy: {
+      connect: { id: req.user.id },
+    },
   });
   res.status(httpStatus.CREATED).send(location);
 });
