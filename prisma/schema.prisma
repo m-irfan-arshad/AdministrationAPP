@@ -20,57 +20,70 @@ model Application {
   isActive          Boolean                       @default(true)
   createdAt         DateTime                      @default(now())
   updatedAt         DateTime                      @updatedAt
-  accessDefinitions ApplicationAccessDefinition[]
+  accessDefinitions ApplicationAccessDefinition[] @relation("ApplicationAccessDefinitions")
 
   @@map("applications")
 }
 
 model ApplicationAccessDefinition {
   id            String      @id @default(uuid())
-  application   Application @relation(fields: [applicationId], references: [id])
+  application   Application @relation("ApplicationAccessDefinitions", fields: [applicationId], references: [id], onDelete: Restrict)
   applicationId String
   name          String      @unique
   description   String?
   isActive      Boolean     @default(true)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
-  roles         Role[]
+
+  roles Role[] @relation("RoleApplicationAccessDefinitions")
+  users User[] @relation("UserApplicationAccessDefinitions")
 
   @@map("application_access_definitions")
 }
 
 model User {
-  id        String     @id @default(uuid())
-  name      String
-  email     String     @unique
-  password  String
-  isActive  Boolean    @default(true)
-  role      String     @default("user")
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  Tenant    Tenant[]
-  Location  Location[]
+  id         String   @id @default(uuid())
+  firstName  String
+  middleName String?
+  lastName   String
+  email      String   @unique
+  password   String
+  isActive   Boolean  @default(true)
+  role       String   @default("user")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  createdTenants   Tenant[]   @relation("CreatedTenants")
+  createdLocations Location[] @relation("CreatedLocations")
+
+  roles                        Role[]                        @relation("UserRoles")
+  applicationAccessDefinitions ApplicationAccessDefinition[] @relation("UserApplicationAccessDefinitions")
+  tenants                      Tenant[]                      @relation("UserTenants")
+  locations                    Location[]                    @relation("UserLocations")
 
   @@map("users")
 }
 
 model Tenant {
-  id          String     @id @default(uuid())
-  name        String     @unique
-  tenantKey   String     @unique
-  isActive    Boolean    @default(true)
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  createdBy   User       @relation(fields: [createdById], references: [id])
+  id        String   @id @default(uuid())
+  name      String   @unique
+  tenantKey String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy   User   @relation("CreatedTenants", fields: [createdById], references: [id], onDelete: Restrict)
   createdById String
-  Location    Location[]
+
+  locations Location[] @relation("TenantLocations")
+  users     User[]     @relation("UserTenants")
 
   @@map("tenants")
 }
 
 model Location {
   id           String   @id @default(uuid())
-  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+  tenant       Tenant   @relation("TenantLocations", fields: [tenantId], references: [id], onDelete: Restrict)
   tenantId     String
   name         String
   locationType String
@@ -80,8 +93,11 @@ model Location {
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-  createdBy    User     @relation(fields: [createdById], references: [id])
-  createdById  String
+
+  createdBy   User   @relation("CreatedLocations", fields: [createdById], references: [id], onDelete: Restrict)
+  createdById String
+
+  users User[] @relation("UserLocations")
 
   @@map("locations")
 }
@@ -97,7 +113,8 @@ model Role {
   roleType                     RoleType
   createdAt                    DateTime                      @default(now())
   updatedAt                    DateTime                      @updatedAt
-  applicationAccessDefinitions ApplicationAccessDefinition[]
+  applicationAccessDefinitions ApplicationAccessDefinition[] @relation("RoleApplicationAccessDefinitions")
+  users                        User[]                        @relation("UserRoles")
 
   @@map("roles")
 }
