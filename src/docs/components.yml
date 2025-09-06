@@ -5,20 +5,26 @@ components:
       properties:
         id:
           type: string
+        firstName:
+          type: string
+        middleName:
+          type: string
+        lastName:
+          type: string
         email:
           type: string
           format: email
-        name:
-          type: string
+        isActive:
+          type: boolean
         role:
           type: string
           enum: [user, admin]
-        isActive:
-          type: boolean
       example:
         id: f132e22e-d798-427d-8c59-9c2cc7009c18
         email: fake@example.com
-        name: fake name
+        firstName: fake
+        middleName: name
+        lastName: fake
         role: user
         isActive: true
 

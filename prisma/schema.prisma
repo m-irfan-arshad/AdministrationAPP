@@ -42,16 +42,16 @@ model ApplicationAccessDefinition {
 }
 
 model User {
-  id         String   @id @default(uuid())
-  firstName  String
-  middleName String?
-  lastName   String
-  email      String   @unique
-  password   String
-  isActive   Boolean  @default(true)
-  role       String   @default("user")
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id          String   @id @default(uuid())
+  firebaseUid String   @unique
+  firstName   String
+  middleName  String?
+  lastName    String
+  email       String   @unique
+  isActive    Boolean  @default(true)
+  role        String   @default("user")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   createdTenants   Tenant[]   @relation("CreatedTenants")
   createdLocations Location[] @relation("CreatedLocations")

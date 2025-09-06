@@ -2,6 +2,7 @@ const app = require('./app');
 const config = require('./config/config');
 const logger = require('./config/logger');
 const { prisma } = require('./client');
+const admin = require('firebase-admin');
 
 let server;
 
@@ -11,6 +12,14 @@ prisma.$connect().then(() => {
     logger.info(`Listening to port ${config.port}`);
   });
 });
+
+// Initialize firebase admin using service account
+if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+  const svc = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  admin.initializeApp({ credential: admin.credential.cert(svc) });
+} else {
+  admin.initializeApp();
+}
 
 const exitHandler = async () => {
   try {

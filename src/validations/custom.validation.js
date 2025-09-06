@@ -5,6 +5,13 @@ const objectId = (value, helpers) => {
   return value;
 };
 
+const name = (value, helpers) => {
+  if (!value.match(/^[A-Za-zÀ-ÿ' -]+$/)) {
+    return helpers.message('"{{#label}}" must be a valid name');
+  }
+  return value;
+};
+
 const password = (value, helpers) => {
   if (value.length < 8) {
     return helpers.message('password must be at least 8 characters');
@@ -18,4 +25,5 @@ const password = (value, helpers) => {
 module.exports = {
   objectId,
   password,
+  name
 };

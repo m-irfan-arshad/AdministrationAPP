@@ -11,13 +11,13 @@ const createUser = catchAsync(async (req, res) => {
 
 const getUsers = catchAsync(async (req, res) => {
   const filter = pick(req.query, ['name', 'role', 'isActive']);
-  const options = pick(req.query, ['search', 'sortBy', 'limit', 'page']);
+  const options = pick(req.query, ['search', 'sortBy', 'sortOrder', 'limit', 'page']);
   const result = await userService.queryUsers(filter, options);
   res.send(result);
 });
 
 const getUser = catchAsync(async (req, res) => {
-  const user = await userService.getUserById(req.params.userId);
+  const user = await userService.getUserById(req.params.userId, true);
   if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, 'User not found');
   }
@@ -34,16 +34,10 @@ const deleteUser = catchAsync(async (req, res) => {
   res.status(httpStatus.NO_CONTENT).send();
 });
 
-const setPassword = catchAsync(async (req, res) => {
-  const user = await userService.setPassword(req.params.userId, req.body.password);
-  res.send(user);
-});
-
 module.exports = {
   createUser,
   getUsers,
   getUser,
   updateUser,
   deleteUser,
-  setPassword,
 };
