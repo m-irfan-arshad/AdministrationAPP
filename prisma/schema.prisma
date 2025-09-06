@@ -88,7 +88,7 @@ model Location {
   name         String
   locationType String
   address      String
-  zip          String
+  zipCode      String
   state        String
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())

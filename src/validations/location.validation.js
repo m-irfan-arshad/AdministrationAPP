@@ -6,7 +6,7 @@ const createLocation = {
     name: Joi.string().required(),
     locationType: Joi.string().required(),
     address: Joi.string().required(),
-    zip: Joi.string().required(),
+    zipCode: Joi.string().required(),
     state: Joi.string().required(),
     isActive: Joi.boolean().default(true),
   }),

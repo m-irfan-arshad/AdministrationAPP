@@ -53,9 +53,9 @@ module.exports = router;
  *           type: string
  *           description: Physical address of the location
  *           example: "123 Main Street"
- *         zip:
+ *         zipCode:
  *           type: string
- *           description: ZIP/Postal code
+ *           description: zipCode/Postal code
  *           example: "12345"
  *         state:
  *           type: string
@@ -243,7 +243,7 @@ module.exports = router;
  *               - name
  *               - locationType
  *               - address
- *               - zip
+ *               - zipCode
  *               - state
  *             properties:
  *               name:
@@ -259,7 +259,7 @@ module.exports = router;
  *                 type: string
  *                 description: Physical address of the location
  *                 example: "123 Main Street"
- *               zip:
+ *               zipCode:
  *                 type: string
  *                 description: ZIP/Postal code
  *                 example: "12345"
@@ -367,7 +367,7 @@ module.exports = router;
  *                 type: string
  *                 description: Physical address of the location
  *                 example: "456 Oak Avenue"
- *               zip:
+ *               zipCode:
  *                 type: string
  *                 description: ZIP/Postal code
  *                 example: "54321"
