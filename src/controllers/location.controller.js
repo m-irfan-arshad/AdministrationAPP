@@ -5,13 +5,18 @@ const catchAsync = require('../utils/catchAsync');
 const { locationService } = require('../services');
 
 const createLocation = catchAsync(async (req, res) => {
-  const location = await locationService.createLocation({
-    ...req.body,
-    tenantId: req.params.tenantId,
-    createdBy: {
-      connect: { id: req.user.id },
+  const location = await locationService.createLocation(
+    {
+      ...req.body,
+      tenant: {
+        connect: { id: req.params.tenantId },
+      },
+      createdBy: {
+        connect: { id: req.user.id },
+      },
     },
-  });
+    req.params.tenantId
+  );
   res.status(httpStatus.CREATED).send(location);
 });
 
