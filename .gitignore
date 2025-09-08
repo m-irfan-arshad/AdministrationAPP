@@ -12,3 +12,5 @@ yarn-error.log
 coverage
 
 /src/generated/prisma
+
+credentials.json
