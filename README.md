@@ -1,7 +1,7 @@
 # User Admin and Role Management for MedTel
 
 ## Quick Start
-
+- `npx prisma migrate reset` to reset the database (this will delete all data and re-apply all migrations)
 - `npx prisma generate` to create/update prisma client
 - `npx prisma migrate dev` to create/update database schema and migrations
 
