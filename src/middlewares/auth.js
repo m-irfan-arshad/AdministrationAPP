@@ -5,17 +5,12 @@ const ApiError = require('../utils/ApiError');
 const { roleRights } = require('../config/roles');
 const { getUserByFirebaseUid } = require('../services/user.service.js');
 
-// Ensure an app exists even if this file loads before index.js (harmless if already initialized)
-if (!admin.apps.length) {
-  admin.initializeApp();
-}
-
 const auth =
   (...requiredRights) =>
   async (req, res, next) => {
     try {
       const authHeader = req.headers.authorization;
-      if (!authHeader?.startsWith('Bearer ')) {
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
         throw new ApiError(httpStatus.UNAUTHORIZED, 'Please authenticate');
       }
 
@@ -30,9 +25,9 @@ const auth =
       if (requiredRights.length) {
         const userRights = roleRights.get(user.role);
         const hasRequiredRights = requiredRights.every((requiredRight) => userRights.includes(requiredRight));
-       if (!hasRequiredRights && req.params.userId !== user.id) {
-        return reject(new ApiError(httpStatus.FORBIDDEN, 'Forbidden'));
-       }
+        if (!hasRequiredRights && req.params.userId !== user.id) {
+          return reject(new ApiError(httpStatus.FORBIDDEN, 'Forbidden'));
+        }
       }
 
       next();
