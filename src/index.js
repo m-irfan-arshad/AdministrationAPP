@@ -15,8 +15,7 @@ prisma.$connect().then(() => {
 
 // Initialize firebase admin using service account
 if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
-  const svc = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
-  admin.initializeApp({ credential: admin.credential.cert(svc) });
+  admin.initializeApp({ credential: admin.credential.cert(process.env.FIREBASE_SERVICE_ACCOUNT_JSON) });
 } else {
   admin.initializeApp();
 }
