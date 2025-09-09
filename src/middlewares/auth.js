@@ -26,15 +26,13 @@ const auth =
       if (!user) {
         throw new ApiError(httpStatus.UNAUTHORIZED, 'User not found');
       }
-
       req.user = user; // we can attach required params here...
-
       if (requiredRights.length) {
-        const userRights = user.roles.flatMap((role) => role.permissions || []);
-        const hasRights = requiredRights.every((right) => userRights.includes(right));
-        if (!hasRights) {
-          throw new ApiError(httpStatus.FORBIDDEN, 'Forbidden');
-        }
+        const userRights = roleRights.get(user.role);
+        const hasRequiredRights = requiredRights.every((requiredRight) => userRights.includes(requiredRight));
+       if (!hasRequiredRights && req.params.userId !== user.id) {
+        return reject(new ApiError(httpStatus.FORBIDDEN, 'Forbidden'));
+       }
       }
 
       next();
@@ -42,5 +40,4 @@ const auth =
       next(err instanceof ApiError ? err : new ApiError(httpStatus.UNAUTHORIZED, 'Unauthorized'));
     }
   };
-
 module.exports = auth;

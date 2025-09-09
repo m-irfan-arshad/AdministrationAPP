@@ -6,15 +6,15 @@ const { locationValidation } = require('../../validations');
 
 const router = express.Router();
 
-router.route('/').get(auth(), validate(locationValidation.getLocations), locationController.getLocations);
+router.route('/').get(auth("superAdmin"), validate(locationValidation.getLocations), locationController.getLocations);
 
-router.route('/:tenantId').post(auth(), validate(locationValidation.createLocation), locationController.createLocation);
+router.route('/:tenantId').post(auth("superAdmin"), validate(locationValidation.createLocation), locationController.createLocation);
 
 router
   .route('/:locationId')
-  .get(auth(), validate(locationValidation.getLocation), locationController.getLocation)
-  .put(auth(), validate(locationValidation.updateLocation), locationController.updateLocation)
-  .delete(auth(), validate(locationValidation.deleteLocation), locationController.deleteLocation);
+  .get(auth("superAdmin"), validate(locationValidation.getLocation), locationController.getLocation)
+  .put(auth("superAdmin"), validate(locationValidation.updateLocation), locationController.updateLocation)
+  .delete(auth("superAdmin"), validate(locationValidation.deleteLocation), locationController.deleteLocation);
 
 module.exports = router;
 
