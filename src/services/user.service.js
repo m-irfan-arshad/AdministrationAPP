@@ -176,7 +176,7 @@ const createUser = async (userBody) => {
   });
 
   const link = await admin.auth().generatePasswordResetLink(userBody.email);
-
+  console.log(`Password setup link (send this to the user): ${link}`);
   return { ...createdUser };
 };
 
