@@ -246,6 +246,15 @@ async function getUserById(id, includeRelations = false) {
   return user;
 }
 
+async function getUserByFirebaseUid(uid, includeRelations = false) {
+  return prisma.user.findUnique({
+    where: { firebaseUid: uid },
+    include: includeRelations
+      ? { roles: true, applicationAccessDefinitions: true, tenants: true, locations: true }
+      : undefined,
+  });
+}
+
 async function getUserByEmail(email) {
   const user = await prisma.user.findUnique({
     where: { email },
@@ -314,4 +323,5 @@ module.exports = {
   deleteUserById,
   isEmailTaken,
   getUserById,
+  getUserByFirebaseUid,
 };

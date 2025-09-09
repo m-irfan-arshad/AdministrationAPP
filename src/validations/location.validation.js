@@ -39,7 +39,7 @@ const updateLocation = {
       name: Joi.string(),
       locationType: Joi.string(),
       address: Joi.string(),
-      zip: Joi.string(),
+      zipCode: Joi.string(),
       state: Joi.string(),
       isActive: Joi.boolean(),
     })

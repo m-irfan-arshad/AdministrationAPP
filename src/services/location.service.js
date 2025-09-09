@@ -75,10 +75,10 @@ async function queryLocations(filter = {}, options = {}) {
   };
 }
 
-async function createLocation(locationData) {
+async function createLocation(locationData, tenantId) {
   // Check if tenant exists first
   const tenant = await prisma.tenant.findUnique({
-    where: { id: locationData.tenantId },
+    where: { id: tenantId },
   });
 
   if (!tenant) {
@@ -86,7 +86,7 @@ async function createLocation(locationData) {
   }
 
   // Check if location name already exists for this tenant
-  const nameExists = await checkIfLocationNameExists(locationData.name, locationData.tenantId);
+  const nameExists = await checkIfLocationNameExists(locationData.name, tenantId);
   if (nameExists) {
     throw new ApiError(httpStatus.CONFLICT, 'Location with this name already exists for this tenant');
   }
@@ -121,8 +121,8 @@ async function updateLocation(locationId, updateData) {
   }
 
   // Check if name is being updated and if it conflicts with existing location
-  if (updateData.name && updateData.name !== location.name) {
-    const nameExists = await checkIfLocationNameExists(updateData.name, location.tenantId);
+  if (updateData.name && updateData.name !== exists.name) {
+    const nameExists = await checkIfLocationNameExists(updateData.name, exists.tenantId);
     if (nameExists) {
       throw new ApiError(httpStatus.CONFLICT, 'Location with this name already exists for this tenant');
     }
