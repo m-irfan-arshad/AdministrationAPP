@@ -61,7 +61,7 @@ CREATE TABLE "public"."locations" (
     "name" TEXT NOT NULL,
     "locationType" TEXT NOT NULL,
     "address" TEXT NOT NULL,
-    "zip" TEXT NOT NULL,
+    "zipCode" TEXT NOT NULL,
     "state" TEXT NOT NULL,
     "isActive" BOOLEAN NOT NULL DEFAULT true,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -126,7 +126,7 @@ CREATE TABLE "public"."_UserRoles" (
 CREATE UNIQUE INDEX "applications_name_key" ON "public"."applications"("name");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "application_access_definitions_name_key" ON "public"."application_access_definitions"("name");
+CREATE UNIQUE INDEX "application_access_definitions_applicationId_name_key" ON "public"."application_access_definitions"("applicationId", "name");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "users_firebaseUid_key" ON "public"."users"("firebaseUid");

@@ -29,7 +29,7 @@ model ApplicationAccessDefinition {
   id            String      @id @default(uuid())
   application   Application @relation("ApplicationAccessDefinitions", fields: [applicationId], references: [id], onDelete: Restrict)
   applicationId String
-  name          String      @unique
+  name          String
   description   String?
   isActive      Boolean     @default(true)
   createdAt     DateTime    @default(now())
@@ -38,6 +38,7 @@ model ApplicationAccessDefinition {
   roles Role[] @relation("RoleApplicationAccessDefinitions")
   users User[] @relation("UserApplicationAccessDefinitions")
 
+  @@unique([applicationId, name])
   @@map("application_access_definitions")
 }
 
