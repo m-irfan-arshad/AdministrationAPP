@@ -1,10 +1,10 @@
 const Joi = require('joi');
-const { objectId } = require('./custom.validation');
+const { objectId, string } = require('./custom.validation');
 
 const createApplicationAccessDefinition = {
   body: Joi.object().keys({
     applicationId: Joi.string().custom(objectId).required(),
-    name: Joi.string().required().min(3).max(150),
+    name: Joi.string().required().min(3).max(150).custom(string),
     description: Joi.string().required(),
     isActive: Joi.boolean().required(),
   }),
@@ -38,7 +38,7 @@ const updateApplicationAccessDefinition = {
   body: Joi.object()
     .keys({
       applicationId: Joi.string().custom(objectId),
-      name: Joi.string().min(3).max(150),
+      name: Joi.string().min(3).max(150).custom(string),
       description: Joi.string(),
       isActive: Joi.boolean(),
     })

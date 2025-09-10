@@ -1,9 +1,9 @@
 const Joi = require('joi');
-const { objectId } = require('./custom.validation');
+const { objectId, string } = require('./custom.validation');
 
 const createApplication = {
   body: Joi.object().keys({
-    name: Joi.string().required().min(3).max(150),
+    name: Joi.string().required().min(3).max(150).custom(string),
     isActive: Joi.boolean().required(),
   }),
 };
@@ -32,7 +32,7 @@ const updateApplication = {
   }),
   body: Joi.object()
     .keys({
-      name: Joi.string().min(3).max(150),
+      name: Joi.string().min(3).max(150).custom(string),
       isActive: Joi.boolean(),
     })
     .min(1),

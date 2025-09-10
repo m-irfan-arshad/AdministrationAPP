@@ -22,8 +22,16 @@ const password = (value, helpers) => {
   return value;
 };
 
+const string = (value, helpers) => {
+  if (!value.match(/^(?!\s*$).+/)) {
+    return helpers.message('"{{#label}}" cannot be empty or only whitespace');
+  }
+  return value;
+};
+
 module.exports = {
   objectId,
   password,
-  name
+  name,
+  string,
 };
