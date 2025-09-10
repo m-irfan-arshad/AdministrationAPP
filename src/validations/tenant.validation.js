@@ -3,8 +3,8 @@ const { objectId } = require('./custom.validation');
 
 const createTenant = {
   body: Joi.object().keys({
-    name: Joi.string().required(),
-    tenantKey: Joi.string().required(),
+    name: Joi.string().required().min(3).max(150),
+    tenantKey: Joi.string().required().min(3).max(100),
     isActive: Joi.boolean().required(),
   }),
 };
@@ -33,8 +33,8 @@ const updateTenant = {
   }),
   body: Joi.object()
     .keys({
-      name: Joi.string(),
-      tenantKey: Joi.string(),
+      name: Joi.string().min(3).max(150),
+      tenantKey: Joi.string().min(3).max(100),
       isActive: Joi.boolean(),
     })
     .min(1),

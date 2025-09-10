@@ -1,4 +1,3 @@
-const { v4: uuidv4 } = require('uuid');
 const httpStatus = require('http-status');
 const ApiError = require('../utils/ApiError');
 const { prisma } = require('../client');
@@ -50,15 +49,16 @@ async function queryTenants(filter = {}, options = {}) {
   };
 }
 
-async function checkIfTenantExists(name) {
-  const tenant = await prisma.tenant.findUnique({
-    where: { name },
+async function checkIfTenantExists(name, tenantKey) {
+  const tenant = await prisma.tenant.findFirst({
+    where: {
+      OR: [{ name }, { tenantKey }],
+    },
   });
   return !!tenant;
 }
-
 async function createTenant(tenantData) {
-  const exists = await checkIfTenantExists(tenantData.name);
+  const exists = await checkIfTenantExists(tenantData.name, tenantData.tenantKey);
   if (exists) {
     throw new ApiError(httpStatus.CONFLICT, 'Tenant already exists');
   }
@@ -85,7 +85,7 @@ async function updateTenant(tenantId, updateData) {
   if (!tenant) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Tenant not found');
   }
-  const exists = await checkIfTenantExists(updateData.name);
+  const exists = await checkIfTenantExists(updateData.name, updateData.tenantKey);
   if (exists) {
     throw new ApiError(httpStatus.CONFLICT, 'Tenant already exists');
   }
