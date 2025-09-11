@@ -6,15 +6,17 @@ const { locationValidation } = require('../../validations');
 
 const router = express.Router();
 
-router.route('/').get(auth("superAdmin"), validate(locationValidation.getLocations), locationController.getLocations);
+router.route('/').get(auth('superAdmin'), validate(locationValidation.getLocations), locationController.getLocations);
 
-router.route('/:tenantId').post(auth("superAdmin"), validate(locationValidation.createLocation), locationController.createLocation);
+router
+  .route('/:tenantId')
+  .post(auth('superAdmin'), validate(locationValidation.createLocation), locationController.createLocation);
 
 router
   .route('/:locationId')
-  .get(auth("superAdmin"), validate(locationValidation.getLocation), locationController.getLocation)
-  .put(auth("superAdmin"), validate(locationValidation.updateLocation), locationController.updateLocation)
-  .delete(auth("superAdmin"), validate(locationValidation.deleteLocation), locationController.deleteLocation);
+  .get(auth('superAdmin'), validate(locationValidation.getLocation), locationController.getLocation)
+  .put(auth('superAdmin'), validate(locationValidation.updateLocation), locationController.updateLocation)
+  .delete(auth('superAdmin'), validate(locationValidation.deleteLocation), locationController.deleteLocation);
 
 module.exports = router;
 
@@ -218,88 +220,6 @@ module.exports = router;
  *       403:
  *         description: Forbidden - user does not have superAdmin role
  *
- * /v1/locations/{tenantId}:
- *   post:
- *     summary: Create a new location for a specific tenant
- *     description: Create a new location associated with the specified tenant. Requires superAdmin authentication.
- *     tags: [Locations]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: tenantId
- *         required: true
- *         schema:
- *           type: string
- *         description: ID of the tenant to create the location for
- *         example: "tenant123"
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - name
- *               - locationType
- *               - address
- *               - zipCode
- *               - state
- *             properties:
- *               name:
- *                 type: string
- *                 description: Name of the location
- *                 example: "Downtown Medical Center"
- *               locationType:
- *                 type: string
- *                 enum: [ASC, Hospital, External Facility]
- *                 description: Type of location
- *                 example: "Hospital"
- *               address:
- *                 type: string
- *                 description: Physical address of the location
- *                 example: "123 Main Street"
- *               zipCode:
- *                 type: string
- *                 description: ZIP/Postal code
- *                 example: "12345"
- *               state:
- *                 type: string
- *                 description: State/Province
- *                 example: "NY"
- *               isActive:
- *                 type: boolean
- *                 description: Whether the location is active
- *                 default: true
- *                 example: true
- *     responses:
- *       201:
- *         description: Location created successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Location'
- *       400:
- *         description: Bad request - validation errors
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 code:
- *                   type: integer
- *                   example: 400
- *                 message:
- *                   type: string
- *                   example: "Validation error"
- *       401:
- *         description: Unauthorized - missing or invalid access token
- *       403:
- *         description: Forbidden - user does not have superAdmin role
- *       404:
- *         description: Tenant not found
- *       409:
- *         description: Conflict - location with this name already exists for this tenant
  *
  * /v1/locations/{locationId}:
  *   get:
